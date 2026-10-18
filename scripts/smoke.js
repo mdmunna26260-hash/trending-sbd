@@ -37,7 +37,7 @@ const hiddenPage = (r) => r.redirected && new URL(r.url).pathname === "/admin/da
   // admin login first (seeded super admin) so tests adapt to whatever products exist.
   // Credentials come from env (SMOKE_ADMIN_EMAIL / SMOKE_ADMIN_PASSWORD) —
   // never hardcode real passwords in source.
-  const adminEmail = process.env.SMOKE_ADMIN_EMAIL || "Sinzo.bd@gmail.com";
+  const adminEmail = process.env.SMOKE_ADMIN_EMAIL || "trendings@gmail.com";
   const adminPassword = process.env.SMOKE_ADMIN_PASSWORD || "";
   let adminAuthed = false;
   if (adminPassword) {

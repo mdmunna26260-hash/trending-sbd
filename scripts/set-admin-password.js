@@ -1,6 +1,6 @@
 /* Reset (or first-time set) an admin panel password without re-running the whole seed.
  *
- *   node scripts/set-admin-password.js 'NewPass123!'                 # Sinzo.bd@gmail.com
+ *   node scripts/set-admin-password.js 'NewPass123!'                 # trendings@gmail.com
  *   ADMIN_EMAIL=ops@sinzoffcial.com node scripts/set-admin-password.js 'NewPass123!'
  *   npm run admin:passwd -- 'NewPass123!'
  *
@@ -29,7 +29,7 @@ const { PrismaClient } = require("@prisma/client");
 const bcrypt = require("bcryptjs");
 
 const prisma = new PrismaClient();
-const email = (process.env.ADMIN_EMAIL || process.env.SEED_ADMIN_EMAIL || "Sinzo.bd@gmail.com").toLowerCase().trim();
+const email = (process.env.ADMIN_EMAIL || process.env.SEED_ADMIN_EMAIL || "trendings@gmail.com").toLowerCase().trim();
 const pass = process.argv[2] || process.env.ADMIN_NEW_PASS || "";
 
 (async () => {
@@ -47,7 +47,7 @@ const pass = process.argv[2] || process.env.ADMIN_NEW_PASS || "";
     const hash = await bcrypt.hash(pass, 10);
     // Match the way /api/admin/login looks users up: exact email first, then a
     // case-insensitive pass over active admins. Without the fallback a row stored as
-    // "Sinzo.bd@gmail.com" is invisible and this script silently creates a second admin.
+    // "trendings@gmail.com" is invisible and this script silently creates a second admin.
     let existing = await prisma.user.findUnique({ where: { email } });
     if (!existing) {
       const all = await prisma.user.findMany({ where: { active: true } });

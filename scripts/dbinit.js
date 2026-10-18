@@ -3,11 +3,22 @@ const {PrismaClient}=require('@prisma/client');
 const db=new PrismaClient();
 (async()=>{
   const bcrypt = require('bcryptjs');
-  const crypto = require('crypto');
-  // seed admin user + basic settings (never hardcode a static password)
-  const adminPassRaw = process.env.SEED_ADMIN_PASS || crypto.randomBytes(9).toString('base64url');
+  // Default seeded admin: trendings@gmail.com / trendings2026 (override via SEED_ADMIN_EMAIL / SEED_ADMIN_PASS)
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'trendings@gmail.com').trim();
+  const adminPassRaw = process.env.SEED_ADMIN_PASS || 'trendings2026';
   const hash = await bcrypt.hash(adminPassRaw, 10);
-  const u = await db.user.upsert({ where: { email: 'Sinzo.bd@gmail.com' }, update: {}, create: { email: 'Sinzo.bd@gmail.com', password: hash, name: 'Super Admin', role: 'SUPER_ADMIN' } });
+  // case-insensitive check so re-seed after old Sinzo.bd@gmail.com doesn't duplicate
+  let existing = await db.user.findUnique({ where: { email: adminEmail } });
+  if (!existing) {
+    const all = await db.user.findMany({ where: { active: true } });
+    existing = all.find(u => u.email.toLowerCase() === adminEmail.toLowerCase()) || null;
+  }
+  let u;
+  if (existing) {
+    u = await db.user.update({ where: { id: existing.id }, data: { password: hash, active: true } });
+  } else {
+    u = await db.user.create({ data: { email: adminEmail, password: hash, name: 'Super Admin', role: 'SUPER_ADMIN' } });
+  }
   console.log('admin user:', u.email);
   // add a few test products with variants and images
   const count = await db.product.count();
