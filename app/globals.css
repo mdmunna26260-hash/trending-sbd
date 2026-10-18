@@ -210,7 +210,7 @@ button.carousel-dot:focus-visible::after {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -6px;                     /* sits inside the 14px gap before the title */
+  bottom: -14px;                    /* pushed a bit below the image — clears the photo frame */
   pointer-events: none;              /* the whole card is the link — these dots are decoration */
 }
 /* The card's gap is only 14px, so its dots run one step smaller than the PDP/rail dots
@@ -231,7 +231,7 @@ button.carousel-dot:focus-visible::after {
 .pcard-badges .badge.sale { background: var(--danger); color: #fff; border-color: var(--danger); }
 :root[data-theme="dark"] .pcard-badges .badge.sale { background: #b3392f; border-color: #b3392f; }
 .badge.oos { background: #7a7a7a; color: #fff; }
-.pcard-info { padding: 14px 2px 0; }
+.pcard-info { padding: 22px 2px 0; }
 .pcard-title { font-size: 14.5px; letter-spacing: .01em; font-weight: 500; color: var(--text); line-height: 1.35; }
 .pcard-cat { font-size: 11px; color: var(--muted-soft); letter-spacing: .1em; text-transform: uppercase; margin-top: 3px; }
 .price { display: flex; gap: 10px; align-items: baseline; margin-top: 7px; }
@@ -908,14 +908,17 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .crs-page .grid { grid-template-columns: repeat(2, 1fr) !important; gap: 18px 10px; display: grid; }
 .crs-page .grid.grid-3 { grid-template-columns: repeat(2, 1fr) !important; }
 .crs-page .quote { height: 100%; }
-.crs-ui { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 14px 0 0; }
-.crs-arrow { width: 34px; height: 34px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 18px; line-height: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; padding-bottom: 3px; }
-.crs-arrow:active { background: rgba(20, 20, 20, .06); }
+.crs-ui { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 18px 0 6px; }
+.crs-arrow { width: 36px; height: 36px; border-radius: 999px; border: 1px solid #e7e0d6; background: #fff; color: var(--text); font-size: 16px; line-height: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease, opacity .2s ease, transform .2s ease; }
+.crs-arrow:hover { background: var(--text); color: #fff; border-color: var(--text); }
+.crs-arrow:active { transform: scale(.96); }
+.crs-arrow:disabled { opacity: .35; pointer-events: none; }
+.crs-arrow svg { width: 14px; height: 14px; display: block; }
 /* Home rails use page dots; product-photo galleries use the same dot language (.carousel-dots). */
-.crs-dots { display: flex; gap: 6px; align-items: center; }
+.crs-dots { display: flex; gap: 7px; align-items: center; }
 .crs-dots button { width: 6px; height: 6px; border-radius: 99px; border: none; background: rgba(20, 20, 20, .22); padding: 0; cursor: pointer;
   transition: background .18s ease, width .18s ease, height .18s ease; }
-.crs-dots button.on { background: var(--text); width: 9px; height: 9px; }
+.crs-dots button.on { background: var(--text); width: 18px; height: 6px; border-radius: 99px; }
 /* Home-carousel dots are 6px — grow only their hit area, without changing the visuals. */
 .crs-dots button { position: relative; }
 .crs-dots button::after { content: ""; position: absolute; inset: -19px -8px; }

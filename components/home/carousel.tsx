@@ -61,13 +61,17 @@ export default function Carousel({ children, className = "" }: { children: React
         ))}
       </div>
       <div className="crs-ui">
-        <button className="crs-arrow" aria-label="Previous" onClick={() => nudge(-1)}>‹</button>
+        <button className="crs-arrow" aria-label="Previous" onClick={() => nudge(-1)} disabled={idx === 0}>
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.5 12L6.5 8L10.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        </button>
         <div className="crs-dots" role="tablist">
           {Array.from({ length: pages }).map((_, i) => (
             <button key={i} className={i === idx ? "on" : ""} onClick={() => goTo(i)} aria-label={"Page " + (i + 1)} />
           ))}
         </div>
-        <button className="crs-arrow" aria-label="Next" onClick={() => nudge(1)}>›</button>
+        <button className="crs-arrow" aria-label="Next" onClick={() => nudge(1)} disabled={idx === pages - 1}>
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4L9.5 8L5.5 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        </button>
       </div>
     </div>
   );
