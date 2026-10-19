@@ -68,9 +68,6 @@ function AdminDashLink() {
 export function Header({ storeName, categories }: { storeName: string; categories: { name: string; slug: string }[] }) {
   const { count, ready } = useCart();
   const path = usePathname();
-  /* hide header on scroll down, show on scroll up (product page + all pages) */
-  const [hid, setHid] = useState(false);
-  const lastY = useRef(0);
   const headerRef = useRef<HTMLElement>(null);
   /* cart badge pop when count increases (waits for cart hydration, no pop on page loads) */
   const [pop, setPop] = useState(false);
@@ -87,10 +84,6 @@ export function Header({ storeName, categories }: { storeName: string; categorie
     prevCount.current = count;
   }, [count, ready]);
   useEffect(() => {
-    lastY.current = window.scrollY;
-    /* rAF-throttled, exactly like components/bottom-nav.tsx. Without this the handler ran on
-       EVERY scroll event — a 120Hz phone fires ~120/s, and each one past the 8px gate called
-       setHid(), i.e. a React render mid-scroll. One frame = one decision. */
     let ticking = false;
     const onScroll = () => {
       if (ticking) return;
@@ -98,10 +91,6 @@ export function Header({ storeName, categories }: { storeName: string; categorie
       requestAnimationFrame(() => {
         const y = window.scrollY;
         headerRef.current?.classList.toggle("scrolled", y > 24);
-        if (Math.abs(y - lastY.current) >= 8) { // ignore tiny scrolls
-          setHid(y > lastY.current && y > 120);
-          lastY.current = y;
-        }
         ticking = false;
       });
     };
@@ -173,7 +162,7 @@ export function Header({ storeName, categories }: { storeName: string; categorie
 
   return (
     <>
-      <header ref={headerRef} className={"header" + (hid ? " hid" : "")}>
+      <header ref={headerRef} className="header">
         <div className="container header-inner">
           <button ref={burgerRef} className="burger icon-btn" aria-label="Menu" onClick={() => setOpen(!open)}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
