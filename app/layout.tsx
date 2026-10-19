@@ -132,9 +132,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
      --font-head / --font-body are the sharpest case: a font stack is free-form text with
      quotes and commas, so a charset allow-list alone would still let `url(//evil/x)`
      through and beacon out on every page load. */
-  const bg = safeCssValue(theme.bg);
-  const text = safeCssValue(theme.text);
-  const accent = safeCssValue(theme.accent);
+  // Luxury Dark is the fixed storefront theme — do NOT inject admin theme.bg/text/accent
+  // (it would override the luxury dark in globals.css :root). Only typography/layout vars
+  // are still taken from admin so marketing can tune container etc without breaking dark.
   const headingFont = safeCssFontStack(theme.headingFont);
   const bodyFont = safeCssFontStack(theme.bodyFont);
   const radius = safeCssInteger(theme.radius);
@@ -142,9 +142,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const imgRatio = safeAspectRatio(theme.productImageRatio);
   const cssVars = `
     :root {
-      ${bg ? `--bg:${bg};` : ""}
-      ${text ? `--text:${text};` : ""}
-      ${accent ? `--accent:${accent};` : ""}
       ${headingFont ? `--font-head:${headingFont};` : ""}
       ${bodyFont ? `--font-body:${bodyFont};` : ""}
       ${radius ? `--radius:${radius}px;` : ""}
