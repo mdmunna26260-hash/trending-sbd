@@ -43,7 +43,6 @@ export default function CheckoutPage() {
   const [busy, setBusy] = useState(false);
   const [cbusy, setCBusy] = useState(false);
   const [payment, setPayment] = useState("COD");
-  const [accepted, setAccepted] = useState(false);
 
   const discount = couponDiscount(subtotal, applied);
   const { deliveryFee: ship, total } = checkoutTotals({
@@ -427,10 +426,6 @@ export default function CheckoutPage() {
             <div className="co-total-row"><span>Tax (0%)</span><span>BDT 0</span></div>
             <div className="co-total-row co-total-final"><span>Total</span><span>BDT {total.toLocaleString("en-IN")}</span></div>
           </div>
-          <label className="co-check">
-            <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
-            <span>I accept the <a href="/returns" target="_blank">privacy policy</a>, <a href="/returns" target="_blank">Terms and Conditions</a> and <a href="/returns" target="_blank">Return Policy</a>.</span>
-          </label>
         </section>
 
         {/* Add note */}
