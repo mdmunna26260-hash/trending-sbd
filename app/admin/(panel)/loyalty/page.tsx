@@ -28,7 +28,7 @@ export default async function LoyaltyPage(props: { searchParams: Promise<{ t?: s
   ]);
   const referrerIds = Array.from(new Set(referrals.map((r) => r.referredBy!).filter(Boolean)));
   const referrers = await db.customer.findMany({ where: { id: { in: referrerIds } }, select: { id: true, name: true, phone: true } });
-  const byId = new Map(referrers.map((r) => [r.id, r]));
+  const byId = new Map<number, { id: number; name: string | null; phone: string }>(referrers.map((r: any) => [Number(r.id), r as { id: number; name: string | null; phone: string }]));
   const codes = await db.customer.count({ where: { referralCode: { not: null } } });
   const rewarded = referrals.filter((r) => r.referralRewardedAt).length;
 

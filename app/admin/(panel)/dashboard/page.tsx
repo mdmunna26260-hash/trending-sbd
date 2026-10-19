@@ -324,7 +324,7 @@ export default async function Dashboard(props: { searchParams: Promise<any> }) {
   const sum14 = days.reduce((a, d) => a + d.total, 0);
   const views14 = trafficDays.reduce((a, d) => a + d.views, 0);
 
-  const funnelCount = new Map(funnelRows.map((r: any) => [r.name as string, r._count?._all ?? r._count ?? 0]));
+  const funnelCount = new Map<string, number>(funnelRows.map((r: any): [string, number] => [String(r.name), Number((r._count && (r._count._all ?? r._count)) || 0)]));
   const funnel = [
     { label: "Page views", value: funnelCount.get("PageView") || 0, tone: "cool" },
     { label: "Product views", value: funnelCount.get("ViewContent") || 0, tone: "cool" },

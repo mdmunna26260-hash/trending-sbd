@@ -32,7 +32,7 @@ export default async function PaymentsPage(props: { searchParams: Promise<SP> })
     where: { id: { in: orderIds } },
     select: { id: true, code: true, name: true, phone: true, total: true, status: true, paymentStatus: true, paymentMethod: true, createdAt: true },
   });
-  const orderById = new Map(orders.map((o) => [o.id, o]));
+  const orderById = new Map<number, { id: number; code: string | null; name: string | null }>(orders.map((o: any) => [Number(o.id), o as { id: number; code: string | null; name: string | null }]));
 
   // outstanding: everything not cancelled, minus what has actually been paid
   const openOrders = await db.order.findMany({

@@ -39,7 +39,7 @@ export default async function ProductsPage(props: { searchParams: Promise<SP> })
     return "/products" + (params.toString() ? "?" + params.toString() : "");
   };
   const catCounts = await db.product.groupBy({ by: ["categoryId"], where: { status: "ACTIVE" }, _count: { _all: true } });
-  const countMap = new Map(catCounts.map((c) => [c.categoryId, c._count._all]));
+  const countMap = new Map<number | null, number>(catCounts.map((c: any) => [c.categoryId as number | null, Number(c._count._all)]));
   const activeTotal = catCounts.reduce((a, c) => a + c._count._all, 0);
   // real variant sizes across active products (natural sort: 28…40, then S…XL)
   const vsRows = await db.productVariant.findMany({

@@ -109,7 +109,7 @@ export default async function PDP(props: { params: Promise<{ slug: string }>; se
   /* `images` is capped at 6 (same as the /products grid): the card draws its segmented photo
      progress bar and drag gallery, so the rail needs the whole photo list, not just the cover. */
   const relSelect = { id: true, title: true, slug: true, price: true, comparePrice: true, stock: true, badge: true, isNew: true, isBestSeller: true, categoryId: true, preorder: true, images: { select: { url: true, alt: true }, orderBy: { position: "asc" }, take: 6 }, variants: { select: { size: true, stock: true } } } as const;
-  const sizesOf = (r: typeof related[number]) => Array.from(new Set((r.variants || []).filter((v) => (r.preorder ? !!v.size : v.stock > 0 && v.size)).map((v) => v.size!))).sort((a, b) => {
+  const sizesOf = (r: typeof related[number]): string[] => Array.from(new Set<string>(((r.variants || []) as { size: string | null; stock: number }[]).filter((v) => (r.preorder ? !!v.size : v.stock > 0 && v.size)).map((v) => v.size as string))).sort((a, b) => {
     const na = Number(a), nb = Number(b);
     if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
     return 0;
@@ -396,7 +396,7 @@ export default async function PDP(props: { params: Promise<{ slug: string }>; se
           {/* DESKTOP: compact 4-col grid (normal product card size) */}
           <div className="grid grid-4 desktop-only">
             {related.map((r) => (
-              <ProductCard key={r.id} p={{ id: r.id, title: r.title, slug: r.slug, price: r.price, comparePrice: r.comparePrice, image: r.images?.[0]?.url, images: (r.images || []).map((i) => i.url), stock: r.stock, badge: r.badge, isNew: r.isNew, isBestSeller: r.isBestSeller, preorder: r.preorder, sizes: sizesOf(r) }} />
+              <ProductCard key={r.id} p={{ id: r.id, title: r.title, slug: r.slug, price: r.price, comparePrice: r.comparePrice, image: r.images?.[0]?.url, images: (r.images || []).map((i: { url: string }) => i.url), stock: r.stock, badge: r.badge, isNew: r.isNew, isBestSeller: r.isBestSeller, preorder: r.preorder, sizes: sizesOf(r) }} />
             ))}
           </div>
         </section>

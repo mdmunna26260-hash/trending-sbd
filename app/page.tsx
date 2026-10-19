@@ -120,7 +120,7 @@ async function HomeContent() {
     select: { id: true, name: true, rating: true, text: true, product: { select: { title: true } } },
     orderBy: [{ featured: "desc" }, { createdAt: "desc" }, { id: "desc" }],
   });
-  const reviewLoop = makeReviewLoop(reviews);
+  const reviewLoop = makeReviewLoop<HomeReview>(reviews as HomeReview[]);
   const hp = s.homepage || {};
   const sectionCfg: { id: string; enabled: boolean }[] =
     Array.isArray(s.homeSections) && s.homeSections.length ? s.homeSections : DEFAULT_SECTIONS;

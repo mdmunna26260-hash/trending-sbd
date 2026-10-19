@@ -256,7 +256,7 @@ export const mockDb: any = new Proxy(
   {
     $executeRawUnsafe: async () => 0,
     $queryRawUnsafe: async () => [],
-    $transaction: async (fn: any) => (typeof fn === "function" ? fn(mockDb) : fn),
+    $transaction: async (fn: any, _opts?: any) => (typeof fn === "function" ? fn(mockDb) : fn),
     $disconnect: async () => {},
     $connect: async () => {},
     setting: createModel("setting"),
