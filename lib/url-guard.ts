@@ -4,7 +4,7 @@
    WaLink.target. The old check was `/^https?:\/\//.test(target)` — i.e. "is it a URL",
    not "is it a URL we are willing to send our customers to". Any http(s) value passed,
    so the shop's own trusted domain became an open redirect: a phishing link that
-   arrives as https://sinzooffcial.com/l/sale reads as a shop URL in a WhatsApp
+   arrives as https://trendingsbd.com/l/sale reads as a shop URL in a WhatsApp
    preview, in the address bar of anyone who clicks through, and in every referrer the
    destination receives. Whoever can write a WaLink row — an account with the
    "marketing" permission, or an attacker who has taken one — gets that for free.

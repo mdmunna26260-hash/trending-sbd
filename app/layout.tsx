@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     return {
       // without metadataBase every absolute share URL (og:image, canonical) silently
       // resolves to nothing — Facebook/WhatsApp then show no preview picture
-      metadataBase: new URL(siteUrl ? (siteUrl.startsWith("http") ? siteUrl : "https://" + siteUrl) : "https://sinzooffcial.com"),
+      metadataBase: new URL(siteUrl ? (siteUrl.startsWith("http") ? siteUrl : "https://" + siteUrl) : "https://trendingsbd.com"),
       title: {
         default: clean(s.seo?.metaTitle) || `${s.store?.name || "Store"} — ${clean(s.store?.tagline) || "Shop online, pay on delivery"}`,
         template: `%s · ${s.store?.name || "Store"}`,
@@ -51,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
         type: "website",
         siteName: s.store?.name || "Store",
         locale: "en_BD",
-        url: (process.env.NEXT_PUBLIC_SITE_URL || "https://sinzooffcial.com").replace(/\/$/, "") + "/",
+        url: (process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com").replace(/\/$/, "") + "/",
         title: clean(s.seo?.metaTitle) || s.store?.name,
         description: clean(s.seo?.metaDescription) || clean(s.store?.tagline) || "",
         images: s.homepage?.heroImage ? [ogImage(s.homepage.heroImage)] : [],
@@ -64,7 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   let cfg: any = null;
   try { cfg = publicSettings(await getSettings()); } catch {}
   const theme = cfg?.theme || {};
-  const siteBase = (process.env.NEXT_PUBLIC_SITE_URL || "https://sinzooffcial.com").replace(/\/$/, "");
+  const siteBase = (process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com").replace(/\/$/, "");
   const orgLd = cfg?.store?.name ? {
     "@context": "https://schema.org",
     "@graph": [

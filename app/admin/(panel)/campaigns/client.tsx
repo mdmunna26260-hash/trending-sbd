@@ -130,7 +130,7 @@ export default function CampaignClient({ campaigns, audience, unsubscribed, myEm
           </div>
           <div className="af">
             <label>Button link</label>
-            <input value={e.ctaUrl} onChange={(ev) => set("ctaUrl", ev.target.value)} placeholder="https://sinzooffcial.com/products" />
+            <input value={e.ctaUrl} onChange={(ev) => set("ctaUrl", ev.target.value)} placeholder="https://trendingsbd.com/products" />
           </div>
           <div className="full" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
             <button className="abtn" disabled={busy} onClick={saveDraft}>Save draft</button>

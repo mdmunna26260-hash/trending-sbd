@@ -8,9 +8,18 @@ const DEV_SECRET = "dev-secret-change-me";
    emergency key on globalThis so reloads/module bundles in one process agree. */
 function resolveSecret(): string {
   const configured = process.env.SESSION_SECRET || "";
-  const placeholder = [DEV_SECRET, "generate-a-long-random-string", "change-me"].includes(configured);
+  const placeholder = [DEV_SECRET, "generate-a-long-random-string", "change-me", ""].includes(configured);
   if (configured && !placeholder) return configured;
   if (!IS_PROD) return DEV_SECRET;
+  // P0 hardening: in production a real SESSION_SECRET is required.
+  // Previously this fell back to a random per-process key (sessions invalid after restart).
+  // Now we throw fast so the deployment fails visibly instead of silently losing logins.
+  // Dokploy/Vercel: set SESSION_SECRET to `openssl rand -hex 32` (32+ bytes).
+  if (placeholder || !configured) {
+    throw new Error(
+      "[auth] SESSION_SECRET is missing or a placeholder in production. Set SESSION_SECRET to a long random string (e.g. openssl rand -hex 32) in your environment."
+    );
+  }
   const runtime = globalThis as typeof globalThis & { __sinzoSessionSecret?: string };
   if (!runtime.__sinzoSessionSecret) {
     runtime.__sinzoSessionSecret = crypto.randomBytes(32).toString("hex");

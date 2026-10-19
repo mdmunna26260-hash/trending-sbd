@@ -18,7 +18,7 @@ function publicBase(req: Request): string {
   const proto = (h.get("x-forwarded-proto") || "https").split(",")[0].trim();
   const host = (h.get("x-forwarded-host") || h.get("host") || "").split(",")[0].trim();
   if (host && !/^(0\.0\.0\.0|127\.0\.0\.1|localhost)(:\d+)?$/i.test(host)) return `${proto}://${host}`;
-  return "https://sinzooffcial.com";
+  return "https://trendingsbd.com";
 }
 
 

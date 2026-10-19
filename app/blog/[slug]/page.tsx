@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
-const siteBase = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://sinzooffcial.com").replace(/\/$/, "");
+const siteBase = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com").replace(/\/$/, "");
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;

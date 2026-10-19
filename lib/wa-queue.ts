@@ -182,7 +182,7 @@ export function siteUrl(s: SettingsMap): string {
   const url = String(raw).trim();
   if (url.startsWith("http")) return url.replace(/\/$/, "");
   if (url) return "https://" + url.replace(/\/$/, "");
-  return "https://sinzooffcial.com";
+  return "https://trendingsbd.com";
 }
 
 /* ── variables ────────────────────────────────────────────────────────────────────────── */

@@ -23,7 +23,7 @@ type Count = {
 const money = (n: number) => "৳" + Math.round(n || 0).toLocaleString("en-IN");
 const pretty = (wa: string) => (wa || "").replace(/^880/, "0").replace(/\D/g, "");
 
-const SAMPLE = { name: "Rima", store: "TRENDING'S", link: "https://sinzooffcial.com/l/promo", coupon: "SAVE100", date: "22/09/2026" };
+const SAMPLE = { name: "Rima", store: "TRENDING'S", link: "https://trendingsbd.com/l/promo", coupon: "SAVE100", date: "22/09/2026" };
 
 export default function NewCampaignClient({ quick, rules, devices, optOuts, bridgeRunning }: {
   quick: string[];
@@ -112,7 +112,7 @@ export default function NewCampaignClient({ quick, rules, devices, optOuts, brid
   const preview = body
     .replace(/\{name\}/g, SAMPLE.name)
     .replace(/\{store\}/g, SAMPLE.store)
-    .replace(/\{link\}/g, shortLink ? SAMPLE.link : (linkTarget || "https://sinzooffcial.com"))
+    .replace(/\{link\}/g, shortLink ? SAMPLE.link : (linkTarget || "https://trendingsbd.com"))
     .replace(/\{coupon\}/g, coupon || rules.couponCode || SAMPLE.coupon)
     .replace(/\{date\}/g, SAMPLE.date);
 
@@ -260,7 +260,7 @@ export default function NewCampaignClient({ quick, rules, devices, optOuts, brid
 
               <div className="form-grid">
                 <div className="af"><label>Coupon code</label><input value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder="SAVE100" /></div>
-                <div className="af"><label>Link</label><input value={linkTarget} onChange={(e) => setLinkTarget(e.target.value)} placeholder="https://sinzooffcial.com/collections/eid (khali = store URL)" /></div>
+                <div className="af"><label>Link</label><input value={linkTarget} onChange={(e) => setLinkTarget(e.target.value)} placeholder="https://trendingsbd.com/collections/eid (khali = store URL)" /></div>
               </div>
               <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
                 <input type="checkbox" checked={shortLink} onChange={(e) => setShortLink(e.target.checked)} />
@@ -283,7 +283,7 @@ export default function NewCampaignClient({ quick, rules, devices, optOuts, brid
                   <div className="wa2-text">{preview || "Ekhane apnar message dekhabe…"}</div>
                   {products.length > 0 && (
                     <div className="wa2-text" style={{ marginTop: 8, borderTop: "1px dashed rgba(0,0,0,.15)", paddingTop: 8 }}>
-                      {products.map((p) => <div key={p.id}>{`*${p.title}*\n💰 ${money(p.price)}\nOrder korun 👉 https://sinzooffcial.com/products/${p.slug}`}</div>)}
+                      {products.map((p) => <div key={p.id}>{`*${p.title}*\n💰 ${money(p.price)}\nOrder korun 👉 https://trendingsbd.com/products/${p.slug}`}</div>)}
                     </div>
                   )}
                   {coupon && <div className="wa2-text" style={{ marginTop: 8 }}>🎟️ Coupon: *{coupon}* — order korar somoy likhun.</div>}

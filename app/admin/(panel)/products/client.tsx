@@ -317,7 +317,7 @@ export default function ProductsClient({ initial, categories }: { initial: P[]; 
                   <input value={edit.slug} onChange={(e) => { setSlugTouched(true); setEdit({ ...edit, slug: slugify(e.target.value) }); }} placeholder="auto-generates…" />
                   <button type="button" className="abtn" title="Auto-generate from title" onClick={() => { setSlugTouched(false); setEdit({ ...edit, slug: slugify(edit.title) }); }}>↻ Auto</button>
                 </div>
-                <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>🔗 yourdomain.com/products/<b>{edit.slug || "…"}{edit.id ? "" : " (notun product save korlei live hobe)"}</b></div>
+                <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 4 }}>🔗 trendingsbd.com/products/<b>{edit.slug || "…"}{edit.id ? "" : " (notun product save korlei live hobe)"}</b></div>
               </div>
               <div className="af"><label>Price (৳) *</label><input type="number" value={edit.price} onChange={(e) => setEdit({ ...edit, price: e.target.value })} /></div>
               <div className="af"><label>Compare-at price (৳)</label><input type="number" value={edit.comparePrice} onChange={(e) => setEdit({ ...edit, comparePrice: e.target.value })} placeholder="Original price for discounts" /></div>

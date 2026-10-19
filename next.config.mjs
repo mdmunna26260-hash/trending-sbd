@@ -56,13 +56,13 @@ const nextConfig = {
 
   async redirects() {
     return [
-      /* One canonical origin. sinzooffcial.com and www.sinzooffcial.com both served
+      /* One canonical origin. trendingsbd.com and www.trendingsbd.com both served
          the identical page (and http:// not on https) → split cookies + duplicate
          content in Google. 308 (not 301) so POST/params are never downgraded. */
       {
         source: "/:path*",
-        has: [{ type: "host", value: "www.sinzooffcial.com" }],
-        destination: "https://sinzooffcial.com/:path*",
+        has: [{ type: "host", value: "www.trendingsbd.com" }],
+        destination: "https://trendingsbd.com/:path*",
         permanent: true,
       },
     ];
@@ -81,7 +81,9 @@ const nextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=(), browsing-topics=()" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           {
-            key: IS_PROD && process.env.CSP_ENFORCE === "1" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only",
+            // P0: Enforce CSP in production by default. Report-Only only in dev.
+            // CSP_ENFORCE=0 can still be used to explicitly disable enforcement in prod if needed.
+            key: IS_PROD && process.env.CSP_ENFORCE !== "0" ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only",
             value: CSP,
           },
         ],
