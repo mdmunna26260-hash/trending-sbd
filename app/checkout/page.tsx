@@ -43,6 +43,7 @@ export default function CheckoutPage() {
   const [busy, setBusy] = useState(false);
   const [cbusy, setCBusy] = useState(false);
   const [payment, setPayment] = useState("COD");
+  const [accepted, setAccepted] = useState(false);
 
   const discount = couponDiscount(subtotal, applied);
   const { deliveryFee: ship, total } = checkoutTotals({
@@ -99,7 +100,6 @@ export default function CheckoutPage() {
   }, [recoveryToken, ready, recoveryRequest]);
 
   useEffect(() => {
-    // prefill from customer account (cookie or ?ct= token)
     (async () => {
       try {
         const ct = new URLSearchParams(location.search).get("ct");
@@ -121,7 +121,6 @@ export default function CheckoutPage() {
       } catch {}
     })();
   }, [recoveryStage]);
-  // guest phone typed → cache for Meta advanced matching (InitiateCheckout etc.)
   useEffect(() => {
     const p = form.phone.replace(/[\s-]/g, "");
     if (/^01[3-9]\d{8}$/.test(p)) setTrackingPhone(p);
@@ -203,7 +202,6 @@ export default function CheckoutPage() {
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
-
   const applyCoupon = async () => {
     if (!coupon.trim() || cbusy || busy) return;
     setCBusy(true);
@@ -230,8 +228,6 @@ export default function CheckoutPage() {
     if (!validate()) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     orderInFlight.current = true; captureRequest.current?.abort(); setBusy(true);
     trackEvent("AddPaymentInfo", { value: total, currency: "BDT" });
-    // Purchase does NOT fire here — it fires on the thank-you page after the
-    // order is actually created (accurate conversion + Meta dedup via shared event_id).
     const eventId = purchaseEvent.current || (purchaseEvent.current = newEventId());
     try {
       const r = await fetch("/api/checkout", {
@@ -262,179 +258,159 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="container checkout-page checkout-minimal">
-      {recoveryBanner}
-      <div className="chit-kicker"><span className="ed-kicker-mark" aria-hidden="true" />Order chit — cash on delivery</div>
-      <h1 className="checkout-h1">Checkout</h1>
-      <div className="checkout-layout checkout-minimal-layout">
-        <section className="checkout-minimal-form" aria-label="Delivery details">
-          <div className="checkout-minimal-fields">
-            <div className="field checkout-field">
-              <label className="sr-only" htmlFor="checkout-phone">Mobile number</label>
+    <div className="co-page">
+      <div className="co-shell">
+        {recoveryBanner}
+        <h1 className="co-title">Place Order</h1>
+
+        {/* Contact */}
+        <section className="co-section">
+          <h2 className="co-h2">Contact</h2>
+          <div className="field">
+            <label htmlFor="co-phone" className="co-label">Phone number<span className="co-req">*</span></label>
+            <div className="co-phone-row">
+              <button type="button" className="co-cc" aria-label="Country code Bangladesh">
+                <span className="co-flag">🇧🇩</span> (+88)
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
               <input
-                id="checkout-phone"
+                id="co-phone"
                 type="tel"
                 value={form.phone}
                 onChange={(e) => set("phone", e.target.value)}
-                placeholder="Mobile number"
+                placeholder="1XXXXXXXXX"
                 inputMode="numeric"
                 autoComplete="tel"
                 required
                 aria-invalid={Boolean(errors.phone) || undefined}
-                aria-describedby={errors.phone ? "checkout-phone-error" : undefined}
+                aria-describedby={errors.phone ? "co-phone-err" : undefined}
+                className="co-input co-input-phone"
               />
-              {errors.phone && <div className="err" id="checkout-phone-error">{errors.phone}</div>}
             </div>
-            <div className="field checkout-field">
-              <label className="sr-only" htmlFor="checkout-email">Email (optional)</label>
-              <input
-                id="checkout-email"
-                type="email"
-                value={form.email}
-                onChange={(e) => set("email", e.target.value)}
-                placeholder="Email (optional)"
-                autoComplete="email"
-                aria-invalid={Boolean(errors.email) || undefined}
-                aria-describedby={errors.email ? "checkout-email-error" : undefined}
-              />
-              {errors.email && <div className="err" id="checkout-email-error">{errors.email}</div>}
-            </div>
-            <div className="field checkout-field">
-              <label className="sr-only" htmlFor="checkout-name">Full name</label>
-              <input
-                id="checkout-name"
-                value={form.name}
-                onChange={(e) => set("name", e.target.value)}
-                placeholder="Full name"
-                autoComplete="name"
-                required
-                aria-invalid={Boolean(errors.name) || undefined}
-                aria-describedby={errors.name ? "checkout-name-error" : undefined}
-              />
-              {errors.name && <div className="err" id="checkout-name-error">{errors.name}</div>}
-            </div>
-            <div className="field checkout-field">
-              <label className="sr-only" htmlFor="checkout-address">Address (house, road, thana, district)</label>
-              <textarea
-                id="checkout-address"
-                value={form.address}
-                onChange={(e) => set("address", e.target.value)}
-                placeholder="Address (house, road, thana, district)"
-                autoComplete="street-address"
-                rows={3}
-                required
-                aria-invalid={Boolean(errors.address) || undefined}
-                aria-describedby={errors.address ? "checkout-address-error" : undefined}
-              />
-              {errors.address && <div className="err" id="checkout-address-error">{errors.address}</div>}
-            </div>
+            {errors.phone && <div className="err" id="co-phone-err">{errors.phone}</div>}
           </div>
-
-          <div className="checkout-area-picker" role="radiogroup" aria-label="Delivery area">
-            <label className={"checkout-area-option" + (form.area === "INSIDE_DHAKA" ? " selected" : "")}>
-              <input
-                className="checkout-area-input"
-                type="radio"
-                name="delivery-area"
-                value="INSIDE_DHAKA"
-                checked={form.area === "INSIDE_DHAKA"}
-                onChange={() => set("area", "INSIDE_DHAKA")}
-              />
-              <span className="checkout-area-radio" aria-hidden="true" />
-              <span className="checkout-area-name">Inside Dhaka</span>
-              <span className="checkout-area-fee">৳{inside.toLocaleString("en-IN")}</span>
-            </label>
-            <label className={"checkout-area-option" + (form.area === "OUTSIDE_DHAKA" ? " selected" : "")}>
-              <input
-                className="checkout-area-input"
-                type="radio"
-                name="delivery-area"
-                value="OUTSIDE_DHAKA"
-                checked={form.area === "OUTSIDE_DHAKA"}
-                onChange={() => set("area", "OUTSIDE_DHAKA")}
-              />
-              <span className="checkout-area-radio" aria-hidden="true" />
-              <span className="checkout-area-name">Outside Dhaka</span>
-              <span className="checkout-area-fee">৳{outside.toLocaleString("en-IN")}</span>
-            </label>
-            {errors.area && <div className="err checkout-area-error">{errors.area}</div>}
-          </div>
-
-          <details className="checkout-note-disclosure">
-            <summary>Add an order note <span>Optional</span></summary>
-            <label className="sr-only" htmlFor="checkout-notes">Order notes</label>
-            <textarea
-              id="checkout-notes"
-              value={form.notes}
-              onChange={(e) => set("notes", e.target.value)}
-              placeholder="Any special instructions"
-              rows={2}
+          <div className="field">
+            <label htmlFor="co-email" className="co-label">Email address <span className="co-opt">(optional)</span></label>
+            <input
+              id="co-email"
+              type="email"
+              value={form.email}
+              onChange={(e) => set("email", e.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+              aria-invalid={Boolean(errors.email) || undefined}
+              className="co-input"
             />
-          </details>
-
-          <div className="checkout-payment-row">
-            <span className="checkout-payment-heading">Payment</span>
-            {codEnabled ? (
-              <label className="checkout-payment-option">
-                <input type="radio" name="payment" checked={payment === "COD"} onChange={() => setPayment("COD")} />
-                <span>Cash on delivery</span>
-              </label>
-            ) : (
-              <span className="checkout-payment-disabled">Cash on delivery is currently unavailable.</span>
-            )}
+            {errors.email && <div className="err">{errors.email}</div>}
           </div>
         </section>
 
-        <aside className="checkout-summary" aria-labelledby="checkout-summary-title">
-          <h2 id="checkout-summary-title">Your order</h2>
-          {/* Free-gift claim box: the shopper picks the piece they earned right
-              here, without going back to the cart. */}
+        {/* Personal Info */}
+        <section className="co-section">
+          <h2 className="co-h2">Personal Info</h2>
+          <div className="field">
+            <label htmlFor="co-name" className="co-label">Full Name<span className="co-req">*</span></label>
+            <input
+              id="co-name"
+              value={form.name}
+              onChange={(e) => set("name", e.target.value)}
+              placeholder=""
+              autoComplete="name"
+              required
+              aria-invalid={Boolean(errors.name) || undefined}
+              className="co-input"
+            />
+            {errors.name && <div className="err">{errors.name}</div>}
+          </div>
+          <div className="field">
+            <label htmlFor="co-address" className="co-label">Address<span className="co-req">*</span></label>
+            <input
+              id="co-address"
+              value={form.address}
+              onChange={(e) => set("address", e.target.value)}
+              placeholder="House, road, area..."
+              autoComplete="street-address"
+              required
+              aria-invalid={Boolean(errors.address) || undefined}
+              className="co-input"
+            />
+            {errors.address && <div className="err">{errors.address}</div>}
+          </div>
+          <div className="field">
+            <label className="co-label">Delivery zone<span className="co-req">*</span></label>
+            <div className="co-pills" role="radiogroup" aria-label="Delivery zone">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={form.area === "INSIDE_DHAKA"}
+                className={"co-pill" + (form.area === "INSIDE_DHAKA" ? " on" : "")}
+                onClick={() => set("area", "INSIDE_DHAKA")}
+              >Dhaka</button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={form.area === "OUTSIDE_DHAKA"}
+                className={"co-pill" + (form.area === "OUTSIDE_DHAKA" ? " on" : "")}
+                onClick={() => set("area", "OUTSIDE_DHAKA")}
+              >Outside Dhaka</button>
+            </div>
+            {errors.area && <div className="err">{errors.area}</div>}
+          </div>
+        </section>
+
+        {/* Cart items card */}
+        <section className="co-card">
           <ComboOffer compact />
-          <div className="checkout-order-items">
-            {lines.map((l) => (
-              <div className="checkout-order-item" key={l.key}>
-                <img
-                  src={imgSrc(l.image, 160) || l.image}
-                  srcSet={imgSrcSet(l.image, [120, 200])}
-                  sizes="48px"
-                  alt=""
-                  width={48}
-                  height={62}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className="checkout-order-copy">
-                  <div className="checkout-order-name">{l.isGift && <span className="gift-tag">Gift</span>}{l.title}{l.preorder && <span className="po-tag">Pre-order</span>}</div>
-                  <div className="checkout-order-variant">{[l.size, l.color].filter(Boolean).join(" · ")}</div>
-                  <div className="checkout-order-actions">
-                    {l.isGift ? (
-                      <span className="gift-note">Free gift — 1 pc</span>
-                    ) : (
-                      <div className="mini-qty" aria-label={`Quantity: ${l.qty}`}>
-                        <button type="button" onClick={() => setQty(l.key, l.qty - 1)} aria-label={`Decrease ${l.title} quantity`}>−</button>
-                        <span>{l.qty}</span>
-                        <button type="button" onClick={() => setQty(l.key, l.qty + 1)} aria-label={`Increase ${l.title} quantity`}>+</button>
-                      </div>
-                    )}
-                    <button type="button" className="checkout-item-remove" onClick={() => remove(l.key)}>Remove</button>
+          {lines.map((l) => (
+            <div className="co-item" key={l.key}>
+              <img
+                src={imgSrc(l.image, 160) || l.image}
+                srcSet={imgSrcSet(l.image, [120, 200])}
+                sizes="72px"
+                alt=""
+                width={72}
+                height={86}
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="co-item-mid">
+                <div className="co-item-title">{l.title}</div>
+                {(l.size || l.color) && (
+                  <div className="co-item-variant">
+                    {l.size && <span className="co-size-badge">{l.size}</span>}
+                    {l.color && <span className="co-variant-dot">{l.color}</span>}
                   </div>
+                )}
+                <div className="co-item-qtyrow">
+                  {l.isGift ? (
+                    <span className="gift-note">Free gift — 1 pc</span>
+                  ) : (
+                    <div className="co-qty" aria-label={`Quantity: ${l.qty}`}>
+                      <button type="button" onClick={() => setQty(l.key, l.qty - 1)} aria-label={`Decrease ${l.title} quantity`}>−</button>
+                      <span>{l.qty}</span>
+                      <button type="button" onClick={() => setQty(l.key, l.qty + 1)} aria-label={`Increase ${l.title} quantity`}>+</button>
+                    </div>
+                  )}
                 </div>
-                <div className="checkout-order-price">{l.isGift ? <><s className="gift-was">৳{Number(l.giftValue || 0).toLocaleString("en-IN")}</s> <b className="gift-free">FREE</b></> : <>৳{(l.price * l.qty).toLocaleString("en-IN")}</>}</div>
               </div>
-            ))}
-          </div>
+              <div className="co-item-right">
+                <div className="co-item-price">BDT {l.isGift ? <><s className="gift-was">{Number(l.giftValue || 0).toLocaleString("en-IN")}</s> <b className="gift-free">FREE</b></> : (l.price * l.qty).toLocaleString("en-IN")}</div>
+                {!l.isGift && <div className="co-item-bdt-sub">BDT {(l.price * l.qty).toLocaleString("en-IN")}</div>}
+                <button type="button" className="co-trash" onClick={() => remove(l.key)} aria-label={`Remove ${l.title}`}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" /></svg>
+                </button>
+              </div>
+            </div>
+          ))}
+          <Link href="/products" className="co-add-more"><span>+</span> Add more items</Link>
+        </section>
 
-          <div className="checkout-totals">
-            <div className="sum-row"><span>Subtotal</span><span>৳{subtotal.toLocaleString("en-IN")}</span></div>
-            {discount > 0 && <div className="sum-row checkout-discount"><span>Discount ({applied.code})</span><span>−৳{discount.toLocaleString("en-IN")}</span></div>}
-            <div className="sum-row"><span>Delivery</span><span>{ship === 0 ? "Free" : "৳" + ship.toLocaleString("en-IN")}</span></div>
-            <div className="sum-row total"><span>Total</span><span>৳{total.toLocaleString("en-IN")}</span></div>
-          </div>
-
-          <div className="coupon-row">
-            <input placeholder="Coupon code" value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} disabled={busy} aria-label="Coupon code" />
-            <button className="abtn" onClick={applyCoupon} type="button" disabled={busy || cbusy || !coupon.trim()} aria-busy={cbusy || undefined}>
-              {cbusy && <span className="spinner" aria-hidden="true" />}{cbusy ? "Checking" : "Apply"}
+        {/* Promo + totals card */}
+        <section className="co-card">
+          <div className="co-coupon-row">
+            <input placeholder="Promo Code" value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} disabled={busy} aria-label="Promo code" className="co-input co-coupon-input" />
+            <button className="co-apply" onClick={applyCoupon} type="button" disabled={busy || cbusy || !coupon.trim()} aria-busy={cbusy || undefined}>
+              {cbusy && <span className="spinner" aria-hidden="true" />} {cbusy ? "Checking" : "Apply"}
             </button>
           </div>
           {applied && (
@@ -444,11 +420,38 @@ export default function CheckoutPage() {
             </div>
           )}
           {captureStatus && <p className="checkout-capture-status" aria-live="polite">{captureStatus}</p>}
-          <button className="btn btn-accent checkout-submit" onClick={placeOrder} disabled={busy || cbusy || !codEnabled || recoveryStage === "choice"} aria-busy={busy || undefined}>
-            {busy && <span className="spinner" aria-hidden="true" />}
-            <span>{busy ? "Processing order…" : `Place order · ৳${total.toLocaleString("en-IN")}`}</span>
-          </button>
-        </aside>
+          <div className="co-totals">
+            <div className="co-total-row"><span>Subtotal</span><span>BDT {subtotal.toLocaleString("en-IN")}</span></div>
+            {discount > 0 && <div className="co-total-row co-discount"><span>Discount ({applied.code})</span><span>−BDT {discount.toLocaleString("en-IN")}</span></div>}
+            <div className="co-total-row"><span>Delivery{form.area ? "" : " (select zone)"}</span><span>BDT {ship.toLocaleString("en-IN")}</span></div>
+            <div className="co-total-row"><span>Tax (0%)</span><span>BDT 0</span></div>
+            <div className="co-total-row co-total-final"><span>Total</span><span>BDT {total.toLocaleString("en-IN")}</span></div>
+          </div>
+          <label className="co-check">
+            <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+            <span>I accept the <a href="/returns" target="_blank">privacy policy</a>, <a href="/returns" target="_blank">Terms and Conditions</a> and <a href="/returns" target="_blank">Return Policy</a>.</span>
+          </label>
+        </section>
+
+        {/* Add note */}
+        <section className="field">
+          <label htmlFor="co-notes" className="co-label">Add note</label>
+          <textarea
+            id="co-notes"
+            value={form.notes}
+            onChange={(e) => set("notes", e.target.value)}
+            placeholder="Delivery instructions, preferences..."
+            rows={4}
+            className="co-textarea"
+          />
+        </section>
+
+        <button className="co-submit" onClick={placeOrder} disabled={busy || cbusy || !codEnabled || recoveryStage === "choice"} aria-busy={busy || undefined}>
+          {busy && <span className="spinner" aria-hidden="true" />}
+          <span>{busy ? "Processing order…" : "Place order"}</span>
+        </button>
+
+        {!codEnabled && <p className="co-disabled-msg">Cash on delivery is currently unavailable.</p>}
       </div>
     </div>
   );
