@@ -23,7 +23,7 @@ export async function sendReviewRequest(orderId: number, s: SettingsMap, opts: {
 
   const productId = order.items.find((i) => i.productId)?.productId;
   const product = productId ? await db.product.findUnique({ where: { id: productId }, select: { slug: true, title: true } }) : null;
-  const base = (s as any).seo?.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "https://sinzooffcial.com";
+  const base = (s as any).seo?.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com";
   const link = product ? `${base}/products/${product.slug}#reviews` : `${base}/account`;
   const msg = `TRENDING'S: ${order.name}, apnar order ${order.code} deliver hoyeche. Ekta chhoto review dile amader onek help hoy — 1 minute: ${link}`;
 

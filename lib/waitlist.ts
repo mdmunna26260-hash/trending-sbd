@@ -22,7 +22,7 @@ export function looksLikeEmail(s: string): boolean {
 
 export function waitlistMessage(productTitle: string, variant?: string | null, url?: string): string {
   const v = variant ? ` (${variant})` : "";
-  return `TRENDING'S: apni je "${productTitle}"${v} er jonno wait korechilen — seta abar stock-e esheche! Take a look: ${url || "https://sinzooffcial.com"}`;
+  return `TRENDING'S: apni je "${productTitle}"${v} er jonno wait korechilen — seta abar stock-e esheche! Take a look: ${url || "https://trendingsbd.com"}`;
 }
 
 export type NotifyResult = { ok: boolean; channel: "whatsapp" | "sms" | "email" | "manual"; error?: string; link?: string };
@@ -32,7 +32,7 @@ export async function notifyWaitlistEntry(entry: WaitlistEntry, s: SettingsMap):
   const product = await db.product.findUnique({ where: { id: entry.productId }, select: { title: true, slug: true } });
   const variant = entry.variantId ? await db.productVariant.findUnique({ where: { id: entry.variantId }, select: { size: true, color: true } }) : null;
   const vLabel = variant ? [variant.size, variant.color].filter(Boolean).join(" · ") : null;
-  const base = (s as any).seo?.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "https://sinzooffcial.com";
+  const base = (s as any).seo?.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com";
   const url = product ? `${base}/products/${product.slug}` : base;
   const msg = waitlistMessage(product?.title || "product", vLabel, url);
   const contact = entry.contact.trim();

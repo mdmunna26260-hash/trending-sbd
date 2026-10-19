@@ -123,7 +123,7 @@ added (both hosts previously served identical content, splitting cookies and Pag
 
 - **Canonical**: none existed anywhere in the codebase. Added on `/`, every PDP, every collection.
 - **metadataBase**: only set when `NEXT_PUBLIC_SITE_URL` existed; if unset, every absolute
-  og:url/og:image silently disappeared. Now falls back to `https://sinzooffcial.com`.
+  og:url/og:image silently disappeared. Now falls back to `https://trendingsbd.com`.
 - **PDP `generateMetadata`**: rewrote — `clean()`ed title (was `"LATHER JACKET "` → a double space
   in the browser tab), real 155-char description instead of a raw slice with leading `\n`,
   `og:type/url/site_name/locale`, and the **w1200 share image** instead of the full-resolution

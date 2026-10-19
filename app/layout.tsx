@@ -15,10 +15,10 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  /* browser chrome follows the paper/ink pair (was a single hard-coded cream) */
+  /* storefront is luxury dark by default — browser chrome matches #0a0a0a */
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#14120f" },
+    { media: "(prefers-color-scheme: light)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
   ],
 };
 
@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
     return {
       // without metadataBase every absolute share URL (og:image, canonical) silently
       // resolves to nothing — Facebook/WhatsApp then show no preview picture
-      metadataBase: new URL(siteUrl ? (siteUrl.startsWith("http") ? siteUrl : "https://" + siteUrl) : "https://sinzooffcial.com"),
+      metadataBase: new URL(siteUrl ? (siteUrl.startsWith("http") ? siteUrl : "https://" + siteUrl) : "https://trendingsbd.com"),
       title: {
         default: clean(s.seo?.metaTitle) || `${s.store?.name || "Store"} — ${clean(s.store?.tagline) || "Shop online, pay on delivery"}`,
         template: `%s · ${s.store?.name || "Store"}`,
@@ -51,7 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
         type: "website",
         siteName: s.store?.name || "Store",
         locale: "en_BD",
-        url: (process.env.NEXT_PUBLIC_SITE_URL || "https://sinzooffcial.com").replace(/\/$/, "") + "/",
+        url: (process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com").replace(/\/$/, "") + "/",
         title: clean(s.seo?.metaTitle) || s.store?.name,
         description: clean(s.seo?.metaDescription) || clean(s.store?.tagline) || "",
         images: s.homepage?.heroImage ? [ogImage(s.homepage.heroImage)] : [],
@@ -64,7 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   let cfg: any = null;
   try { cfg = publicSettings(await getSettings()); } catch {}
   const theme = cfg?.theme || {};
-  const siteBase = (process.env.NEXT_PUBLIC_SITE_URL || "https://sinzooffcial.com").replace(/\/$/, "");
+  const siteBase = (process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com").replace(/\/$/, "");
   const orgLd = cfg?.store?.name ? {
     "@context": "https://schema.org",
     "@graph": [
@@ -106,7 +106,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     return (
       <html lang="en" suppressHydrationWarning>
         <head>
-          <script dangerouslySetInnerHTML={{ __html: `(function(){try{var m=localStorage.getItem("sz_theme")||"system";var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();` }} />
+          <script dangerouslySetInnerHTML={{ __html: `(function(){try{var p=location.pathname;if(p.startsWith("/admin")){var m=localStorage.getItem("sz_theme")||"system";var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}else{document.documentElement.setAttribute("data-theme","dark");}}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();` }} />
           {/* Validated, not interpolated raw: theme.bg / theme.text come from Admin →
               Settings, so a compromised or phished MARKETING account could otherwise close
               the <style> tag and plant persistent script on every page. See lib/sanitize. */}
@@ -132,9 +132,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
      --font-head / --font-body are the sharpest case: a font stack is free-form text with
      quotes and commas, so a charset allow-list alone would still let `url(//evil/x)`
      through and beacon out on every page load. */
-  const bg = safeCssValue(theme.bg);
-  const text = safeCssValue(theme.text);
-  const accent = safeCssValue(theme.accent);
+  // Luxury Dark is the fixed storefront theme — do NOT inject admin theme.bg/text/accent
+  // (it would override the luxury dark in globals.css :root). Only typography/layout vars
+  // are still taken from admin so marketing can tune container etc without breaking dark.
   const headingFont = safeCssFontStack(theme.headingFont);
   const bodyFont = safeCssFontStack(theme.bodyFont);
   const radius = safeCssInteger(theme.radius);
@@ -142,9 +142,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const imgRatio = safeAspectRatio(theme.productImageRatio);
   const cssVars = `
     :root {
-      ${bg ? `--bg:${bg};` : ""}
-      ${text ? `--text:${text};` : ""}
-      ${accent ? `--accent:${accent};` : ""}
       ${headingFont ? `--font-head:${headingFont};` : ""}
       ${bodyFont ? `--font-body:${bodyFont};` : ""}
       ${radius ? `--radius:${radius}px;` : ""}
@@ -156,7 +153,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var m=localStorage.getItem("sz_theme")||"system";var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();` }} />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var p=location.pathname;if(p.startsWith("/admin")){var m=localStorage.getItem("sz_theme")||"system";var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}else{document.documentElement.setAttribute("data-theme","dark");}}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();` }} />
         <style dangerouslySetInnerHTML={{ __html: cssVars }} />
         {/* both faces paint above the fold (hero headline + body copy) — warm them in parallel */}
         <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />

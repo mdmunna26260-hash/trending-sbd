@@ -20,10 +20,8 @@ npm run dev          # http://localhost:3000
 
 ### Seeded admin accounts
 
-The seed creates `Sinzo.bd@gmail.com` (Super Admin) and `orders@sinzo.com.bd` (Order Manager).
-Passwords are **randomly generated and printed once** unless you provide `SEED_ADMIN_PASS` and
-`SEED_MANAGER_PASS`. There is no shared default password. `SEED_ADMIN_EMAIL` / `SEED_MANAGER_EMAIL`
-can also override the email addresses. Keep credentials out of source control.
+The seed creates `trendings@gmail.com` (Super Admin, default password `trendings2026`) and `orders@sinzo.com.bd` (Order Manager, default `trendings2026`).
+`SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASS` and `SEED_MANAGER_EMAIL` / `SEED_MANAGER_PASS` can override the defaults. If you don't set them, the defaults above are used and printed to the console during seeding.
 
 ---
 

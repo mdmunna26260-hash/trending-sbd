@@ -258,6 +258,6 @@ export function audienceCsv(result: WaAudienceResult): string {
 
 /** Where a broadcast's short link lands when the owner did not pick a URL: the store itself. */
 export function defaultLinkTarget(s: SettingsMap): string {
-  const base = String((s as any)?.seo?.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "https://sinzooffcial.com").replace(/\/+$/, "");
+  const base = String((s as any)?.seo?.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com").replace(/\/+$/, "");
   return base;
 }

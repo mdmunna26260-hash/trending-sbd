@@ -2,7 +2,7 @@
 
 ## Clean VPS deployment — old project removed, DB fully on the VPS (LIVE)
 - **Old Dokploy project ("SINZO Commerce", Sep 2 build) deleted** — with its two
-  half-finished Postgres services. `sinzooffcial.com` + `www` + `staging` now
+  half-finished Postgres services. `trendingsbd.com` + `www` + `staging` now
   point at the new project **"SINZO Live"** (app `store`, Postgres 16 `sinzo-db`,
   internal Docker network, no external DB port).
 - **Data move Neon → VPS:** full copy ran via `prisma/migrate-from-neon.js`

@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 // runtime caching via CDN headers keeps it fast; skip build-time DB (small VPS)
 
 const DEFAULT_SECTIONS = [
-  { id: "hero", enabled: true }, { id: "values", enabled: true }, { id: "featured", enabled: true },
+  { id: "hero", enabled: true }, { id: "luxTiles", enabled: true }, { id: "values", enabled: true }, { id: "featured", enabled: true },
   { id: "categories", enabled: true }, { id: "promo", enabled: true }, { id: "bestsellers", enabled: true },
   { id: "testimonials", enabled: true },
 ];
@@ -144,61 +144,38 @@ async function HomeContent() {
 
   const sections: Record<string, React.ReactNode> = {
     hero: (
-      <section className="classic-hero" key="hero">
-        {hp.heroImage ? (
-          <>
-            <link
-              rel="preload"
-              as="image"
-              fetchPriority="high"
-              href={imgSrc(vb(hp.heroImage), 1000)}
-              imageSrcSet={[600, 1000].map((n) => `${imgSrc(vb(hp.heroImage), n)} ${n}w`).join(", ")}
-              imageSizes="100vw"
-            />
-            <div className="classic-hero-media" aria-hidden="true">
-              <SmartImg
-                className="classic-hero-img"
-                priority
-                src={vb(hp.heroImage)}
-                alt={cfg.store?.name || "Hero"}
-                sizes="100vw"
-                widths={[600, 1000]}
-              />
-              <div className="classic-hero-scrim" />
-            </div>
-          </>
-        ) : (
-          <div className="classic-hero-media classic-hero-fallback" aria-hidden="true">
-            <div className="classic-hero-scrim" />
+      <section className="lux-hero" key="hero">
+        <div className="lux-hero-inner">
+          <div className="lux-hero-copy">
+            <div className="lux-hero-eyebrow">The Collection</div>
+            <h1><span>NEW</span><span className="gold">ARRIVALS</span></h1>
+            <div className="lux-hero-sub">Discover the Pre-Fall Season — refined silhouettes, breathable fabrics, crafted for Dhaka.</div>
+            <Link className="lux-hero-btn" href="/products" prefetch>Explore Now</Link>
           </div>
-        )}
-        <div className="classic-hero-inner container">
-          <div className="classic-hero-copy">
-            <div className="classic-hero-eyebrow">
-              <span className="classic-hero-rule" aria-hidden="true" />
-              <span>{cfg.store?.tagline || "Autumn / Winter Edit · Dhaka"}</span>
-            </div>
-            <h1>{hp.heroTitle || "Quiet Luxury, Tailored for Everyday."}</h1>
-            <p>{hp.heroSubtitle || "Refined silhouettes and breathable fabrics crafted for effortless movement."}</p>
-            <div className="classic-hero-actions">
-              <Link className="classic-hero-btn classic-hero-btn-primary" href="/products" prefetch>
-                {hp.heroCta || "Explore Collection"}
-              </Link>
-              <Link className="classic-hero-btn classic-hero-btn-ghost" href="/combo" prefetch>
-                View Combo
-              </Link>
-            </div>
+          <div className="lux-hero-media">
+            <img src="/uploads/seed/lux-hero.jpg" alt="New Arrivals — luxury" />
           </div>
         </div>
-        <div className="classic-hero-foot">
-          <div className="classic-hero-foot-inner container">
-            <span>24–72h Nationwide Dispatch</span>
-            <span className="classic-hero-dot" aria-hidden="true">·</span>
-            <span>Cash on Delivery Across 64 Districts</span>
-            <span className="classic-hero-dot" aria-hidden="true">·</span>
-            <span>7-Day Effortless Exchange</span>
+      </section>
+    ),
+    luxTiles: (
+      <section className="lux-tiles" key="luxTiles">
+        <Link href="/collections/best-sellers" className="lux-tile lux-tile-dark">
+          <div>
+            <p style={{ fontFamily: "var(--font-mono)", fontSize: "10px", letterSpacing: ".18em", color: "#c9a86a", marginBottom: 12 }}>(1) Featured</p>
+            <h3>FEATURED<br/><span>BRANDS</span></h3>
+            <p>Saint Laurent, Bottega Veneta,<br/>The Row — curated for Dhaka.</p>
+            <span className="lux-link">Shop Now</span>
           </div>
-        </div>
+        </Link>
+        <Link href="/products/camel-wool-overcoat" className="lux-tile lux-tile-img">
+          <img src="/uploads/seed/p-coat.jpg" alt="New In" />
+          <div className="lux-tile-label"><span>(2) New In</span><h4>Outerwear Edit</h4></div>
+        </Link>
+        <Link href="/products/tan-leather-tote" className="lux-tile lux-tile-img">
+          <img src="/uploads/seed/p-bag.jpg" alt="Accessories" />
+          <div className="lux-tile-label"><span>(3) Accessories</span><h4>Leather & Gold</h4></div>
+        </Link>
       </section>
     ),
     values: (
@@ -209,7 +186,7 @@ async function HomeContent() {
       </div>
     ),
     featured: (
-      <section className="section container" key="featured">
+      <section className="lux-section section container" key="featured">
         <Head no="01" eyebrow="Created for you" title={featuredCol?.title || "New Arrivals"} href={"/collections/" + featuredSlug} />
         <Carousel className="mobile-only">
           {Array.from({ length: Math.max(1, Math.ceil(cp(featuredCol).length / 4)) }, (_, i) => (
@@ -224,7 +201,7 @@ async function HomeContent() {
       </section>
     ),
     categories: (
-      <section className="section container" style={{ paddingTop: 0 }} key="categories">
+      <section className="lux-section section container" style={{ paddingTop: 0 }} key="categories">
         <Head no="02" eyebrow="Browse" title="Shop by Category" href="/products" />
         {/* SOB category dekhabe: mobile-e swipeable carousel (3 per page), desktop-e full grid */}
         <Carousel className="mobile-only">
@@ -240,7 +217,7 @@ async function HomeContent() {
       </section>
     ),
     promo: hp.promoTitle ? (
-      <section className="section container" style={{ paddingTop: 0 }} key="promo">
+      <section className="lux-section section container" style={{ paddingTop: 0 }} key="promo">
         <div className="promo-split reveal">
           <div className="ps-img">
             {hp.promoImage && <SmartImg src={vb(hp.promoImage)} alt={hp.promoTitle} sizes="(max-width: 899px) 92vw, 46vw" widths={[600, 1000]} />}
@@ -258,7 +235,7 @@ async function HomeContent() {
       </section>
     ) : null,
     bestsellers: (
-      <section className="section container" style={{ paddingTop: 0 }} key="bestsellers">
+      <section className="lux-section section container" style={{ paddingTop: 0 }} key="bestsellers">
         <Head no="03" eyebrow="Loved by hundreds" title="Best Sellers" href="/collections/best-sellers" />
         <Carousel className="mobile-only">
           <div className="grid grid-4">{cp(bestSellers).slice(0, 4).map((p: any, idx) => <ProductCard key={p.id} p={p} rd={idx % 4} />)}</div>
@@ -272,7 +249,7 @@ async function HomeContent() {
       </section>
     ),
     testimonials: reviews.length > 0 ? (
-      <section className="section container testimonials" id="customer-reviews" style={{ paddingTop: 0 }} key="testimonials">
+      <section className="lux-section section container testimonials" id="customer-reviews" style={{ paddingTop: 0 }} key="testimonials">
         <Head no="04" eyebrow="Reviews" title="What customers say" />
         {/* Same seamless, continuous band on phones, tablets and desktop.
             Clone cards are decorative: assistive technology reads each real
@@ -287,6 +264,7 @@ async function HomeContent() {
   };
 
   return (
+    <div className="lux-wrap">
     <CartProvider>
       <Header storeName={cfg.store?.name || "Store"} categories={cats.map((c) => ({ name: c.name, slug: c.slug }))} />
 
@@ -296,5 +274,6 @@ async function HomeContent() {
 
       <Footer cfg={{ ...cfg, _nav: { categories: cats.map((c) => ({ name: c.name, slug: c.slug })) } }} />
     </CartProvider>
+    </div>
   );
 }

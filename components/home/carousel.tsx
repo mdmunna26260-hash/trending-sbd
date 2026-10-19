@@ -61,13 +61,11 @@ export default function Carousel({ children, className = "" }: { children: React
         ))}
       </div>
       <div className="crs-ui">
-        <button className="crs-arrow" aria-label="Previous" onClick={() => nudge(-1)}>‹</button>
         <div className="crs-dots" role="tablist">
           {Array.from({ length: pages }).map((_, i) => (
             <button key={i} className={i === idx ? "on" : ""} onClick={() => goTo(i)} aria-label={"Page " + (i + 1)} />
           ))}
         </div>
-        <button className="crs-arrow" aria-label="Next" onClick={() => nudge(1)}>›</button>
       </div>
     </div>
   );

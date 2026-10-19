@@ -37,7 +37,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const params = await props.params;
   const p = await db.product.findUnique({ where: { slug: params.slug }, include: { images: { orderBy: { position: "asc" }, take: 1 } } });
   if (!p) return { title: "Product not found" };
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://sinzooffcial.com").replace(/\/$/, "");
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com").replace(/\/$/, "");
   const url = `${base}/products/${p.slug}`;
   // DB titles carry trailing spaces ("LATHER JACKET ") → they leaked into <title> as a
   // double space and into og:title; and the share image must be the w1200 variant,
@@ -139,7 +139,7 @@ export default async function PDP(props: { params: Promise<{ slug: string }>; se
   //   · `shippingRate` was a `ShippingRateSettings` with a `label`. It must be a
   //     MonetaryAmount with a numeric `value` + `currency`, and it must carry the real courier
   //     charge, or Google treats the whole shipping block as unusable.
-  const siteBase = (process.env.NEXT_PUBLIC_SITE_URL || "https://sinzooffcial.com").replace(/\/$/, "");
+  const siteBase = (process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com").replace(/\/$/, "");
   const absImg = (u?: string) => (u ? (u.startsWith("http") ? u : siteBase + u) : undefined);
 
   /* The admin types delivery windows as free text ("1-2 days"), Google wants min/max day counts.

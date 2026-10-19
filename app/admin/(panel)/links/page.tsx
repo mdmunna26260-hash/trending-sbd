@@ -18,7 +18,7 @@ export default async function LinksPage(props: { searchParams: Promise<{ t?: str
     db.product.findMany({ where: { status: "ACTIVE" }, orderBy: { views: "desc" }, take: 30, select: { title: true, slug: true } }),
     db.blogPost.findMany({ where: { published: true }, orderBy: { id: "desc" }, take: 20, select: { title: true, slug: true } }).catch(() => []),
   ]);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://sinzooffcial.com";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com";
   return (
     <>
       <div className="admin-top">

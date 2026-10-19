@@ -105,7 +105,7 @@ export function storeUrl(s: any): string {
   const url = String(raw).trim();
   if (url.startsWith("http")) return url.replace(/\/$/, "");
   if (url) return "https://" + url.replace(/\/$/, "");
-  return "https://sinzooffcial.com";
+  return "https://trendingsbd.com";
 }
 
 /* Email action buttons (invoice / track) — table-based, email-client safe */
