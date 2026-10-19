@@ -8,19 +8,19 @@
 @font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 700; font-display: swap; src: url('/fonts/jbmono-700-latin.woff2') format('woff2'); }
 
 :root {
-  /* ===== DESIGN v4 — "DHAKA EDITORIAL" =================================
-     Paper + ink + one signal colour. No pastels, no gold-leaf "quiet
-     luxury": this palette reads as a printed poster, not a boutique. */
-  --bg: #ffffff;              /* white */
-  --text: #14120f;            /* ink */
-  --accent: #e4451f;          /* signal red-orange */
-  --accent-2: #1b2a6b;        /* deep indigo (secondary marks) */
-  --sticker: #f2c230;         /* marigold sticker/tag */
-  --muted: #5c554b;
+  /* ===== DESIGN v5 — "LUXURY DARK" (Gold & Black) =====================
+     Deep charcoal + warm gold, inspired by Design 3. Applied site-wide
+     per user request: all pages follow home luxury theme. */
+  --bg: #0a0a0a;              /* deep charcoal */
+  --text: #f5f2e8;            /* warm cream */
+  --accent: #c9a86a;          /* luxury gold */
+  --accent-2: #c9a86a;        /* gold secondary */
+  --sticker: #c9a86a;         /* gold sticker */
+  --muted: #a99e8c;
   --muted-soft: #8a8175;
-  --line: #d6ccb9;
-  --card: #ffffff;
-  --danger: #c0362a;
+  --line: #1e1b18;
+  --card: #141210;
+  --danger: #c9a86a;
   --ok: #2f6b4a;
   --radius: 0px;              /* squared edges — print, not phone-app */
   --font-head: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
@@ -38,8 +38,26 @@
      surface — so they must not drift apart in tint, blur radius or saturation. Both now
      read these three, which is why they can only ever move together. */
   --glass-blur: 20px;
-  --glass-sat: 1.8;
+  --glass-sat: 1.2;
+  --glass-bg: rgba(20, 16, 12, .88);
+}
+/* Admin panel stays light — override luxury dark variables inside .admin-body */
+.admin-body {
+  --bg: #ffffff;
+  --text: #14120f;
+  --accent: #e4451f;
+  --accent-2: #1b2a6b;
+  --sticker: #f2c230;
+  --muted: #5c554b;
+  --muted-soft: #8a8175;
+  --line: #d6ccb9;
+  --card: #ffffff;
+  --danger: #c0362a;
   --glass-bg: rgba(255, 255, 255, .82);
+  --glass-blur: 20px;
+  --glass-sat: 1.8;
+  background: #f9fafb;
+  color: #14120f;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
@@ -76,10 +94,10 @@ h1, h2, h3, .serif { font-family: var(--font-head); font-weight: 500; letter-spa
 
 /* ---------- Announcement ---------- */
 /* Day theme ALWAYS (stays dark bar + light text even in dark mode) */
-.announce { background: #14120f; color: #f2ede4; text-align: center; font-size: 9.5px; letter-spacing: .16em; padding: 5px 12px; text-transform: uppercase; font-family: var(--font-mono); }
+.announce { background: #c9a86a; color: #0a0a0a; text-align: center; font-size: 9.5px; letter-spacing: .16em; padding: 6px 12px; text-transform: uppercase; font-family: var(--font-mono); font-weight: 600; }
 
 /* ---------- Header ---------- */
-.header { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.header { position: sticky; top: 0; z-index: 50; background: var(--glass-bg); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 20px; }
 /* Wordmark: display face, tight tracking, one signal square — a printer's mark,
    not a script signature. */
@@ -158,7 +176,7 @@ h1, h2, h3, .serif { font-family: var(--font-head); font-weight: 500; letter-spa
 
 /* product card */
 .pcard { position: relative; }
-.pcard-img { position: relative; overflow: hidden; aspect-ratio: var(--img-ratio, 3 / 4); background: #eee9e2; border-radius: var(--radius); }
+.pcard-img { position: relative; overflow: hidden; aspect-ratio: var(--img-ratio, 3 / 4); background: #1a1816; border-radius: var(--radius); border: 1px solid var(--line); }
 .pcard-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; -webkit-user-drag: none; }
 /* Carousel dots: one small dot per photo, centred in the gap before the title. They replaced
    the old full-width segmented bar. The absolutely positioned row keeps photo cards aligned
@@ -274,7 +292,7 @@ button.carousel-dot:focus-visible::after {
 .form-note { font-size: 12.5px; margin-top: 12px; opacity: .85; }
 
 /* ---------- Footer ---------- */
-.footer { border-top: 1px solid var(--line); padding: 60px 0 30px; background: var(--bg); }
+.footer { background: #0a0a0a; border-top: 1px solid #1e1b18; border-top: 1px solid var(--line); padding: 60px 0 30px; background: var(--bg); }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 44px; }
 .footer h4 { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
 .footer a { display: block; font-size: 13.5px; color: var(--text); padding: 4px 0; }
@@ -352,7 +370,7 @@ button.carousel-dot:focus-visible::after {
 .thumbs button { padding: 0; border: 1px solid var(--line); background: none; cursor: pointer; border-radius: var(--radius); overflow: hidden; opacity: .55; transition: opacity .2s ease, border-color .2s ease; }
 .thumbs button.active { opacity: 1; border-color: var(--text); }
 .thumbs img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; }
-.pdp-main-img { grid-column: 2; grid-row: 1; aspect-ratio: var(--img-ratio, 3 / 4); position: relative; overflow: hidden; background: #eee9e2; border-radius: var(--radius); }
+.pdp-main-img { grid-column: 2; grid-row: 1; aspect-ratio: var(--img-ratio, 3 / 4); position: relative; overflow: hidden; background: #1a1816; border-radius: var(--radius); border: 1px solid var(--line); }
 .pdp-main-img.single { grid-column: 1 / -1; }
 .pdp-main-img .pdp-img { width: 100%; height: 100%; object-fit: cover; opacity: 1; transition: transform .3s ease; }
 
@@ -945,7 +963,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 
 /* ---------- #4 footer: compact horizontal on mobile ---------- */
 @media (max-width: 640px) {
-  .footer { padding: 34px 0 22px; }
+  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; padding: 34px 0 22px; }
   .footer-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 0 10px; margin-bottom: 26px; }
   .footer-grid > div:first-child { grid-column: 1 / -1; margin-bottom: 20px; text-align: center; }
   .footer-grid > div:first-child .about { margin: 8px auto 0; max-width: 320px; }
@@ -1645,7 +1663,7 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px); }
   .section-head2 { margin-bottom: 26px; }
 
   /* footer: compact */
-  .footer { padding: 48px 0 24px; }
+  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; padding: 48px 0 24px; }
 
   /* hero: slight overlay lift */
   .hero-overlay { background: linear-gradient(90deg, rgba(250,249,247,.90) 0%, rgba(250,249,247,.50) 40%, transparent 70%); }
@@ -2526,7 +2544,7 @@ html.theme-transition *::after {
 
 /* Footer mobile polish */
 @media (max-width: 640px) {
-  .footer { padding: 32px 0 24px; }
+  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; padding: 32px 0 24px; }
   .footer-grid { gap: 24px; }
   .footer h4 { font-size: 11px; margin-bottom: 10px; }
   .footer a { font-size: 13px; padding: 3px 0; }
@@ -3063,7 +3081,7 @@ html.theme-transition *::after {
    `.reveal`, which starts at opacity:0 and depends on JS to reveal it. */
 @supports (animation-timeline: view()) {
   .sdr,
-  .footer {
+  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18;
     animation: sdrIn linear both;
     animation-timeline: view();
     /* start as it enters, settled well before it is centred on screen — a footer that is still
@@ -3093,7 +3111,7 @@ html.theme-transition *::after {
 body:has(.admin-body) .scroll-progress { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sdr, .footer { animation: none !important; }
+  .sdr, .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; animation: none !important; }
 }
 
 /* ---------- K. Policy page (/returns) ----------
@@ -5559,7 +5577,7 @@ body { line-height: 1.6; }
 /* === LUXURY DARK HOME (Design 3) === */
 .lux-wrap { background: #0a0a0a; color: #f5f2e8; --bg: #0a0a0a; --text: #f5f2e8; --line: #1e1b18; --muted: #a99e8c; --muted-soft: #8a8175; }
 .lux-wrap .header { background: rgba(10,10,10,.94) !important; border-color: #1e1b18; color: #f5f2e8; backdrop-filter: blur(12px); }
-.lux-wrap .footer { background: #0a0a0a; border-color: #1e1b18; color: #f5f2e8; }
+.lux-wrap .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; background: #0a0a0a; border-color: #1e1b18; color: #f5f2e8; }
 .lux-wrap .header a, .lux-wrap .footer a { color: #f5f2e8; }
 .lux-wrap .header .nav a { color: #f5f2e8; opacity: .9; }
 .lux-wrap .search-btn, .lux-wrap .cart-btn { color: #f5f2e8; border-color: #2a2520; }

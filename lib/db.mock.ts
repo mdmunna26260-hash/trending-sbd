@@ -231,6 +231,19 @@ function createModel(name: string) {
       if (name === "review") return REVIEWS.length;
       return 0;
     },
+    groupBy: async (args: any) => {
+      if (name === "product" && args.by?.includes("categoryId")) {
+        const map = new Map<number, number>();
+        for (const p of PRODUCTS_BASE) {
+          if (p.status !== "ACTIVE" && args.where?.status === "ACTIVE") continue;
+          const cid = p.categoryId;
+          map.set(cid, (map.get(cid) || 0) + 1);
+        }
+        return Array.from(map.entries()).map(([categoryId, cnt]) => ({ categoryId, _count: { _all: cnt } }));
+      }
+      return [];
+    },
+    aggregate: async () => ({ _count: { _all: 0 }, _sum: {}, _avg: {} }),
     delete: async (args: any) => ({ id: args.where.id }),
     deleteMany: async () => ({ count: 0 }),
     updateMany: async () => ({ count: 0 }),
