@@ -3,7 +3,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart, trackEvent } from "./store";
-import { ThemeIconToggle } from "./theme-toggle";
 import { waLink, telLink } from "@/lib/phone";
 
 export type HeaderCfg = { storeName: string; announcement?: string; categories: { name: string; slug: string }[] };
@@ -189,7 +188,6 @@ export function Header({ storeName, categories }: { storeName: string; categorie
           </nav>
           <div className="header-actions">
             <AdminDashLink />
-            <ThemeIconToggle />
             <button className="icon-btn" aria-label="Search" onClick={() => { setSearchOpen(true); setSugg(null); }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
             </button>
