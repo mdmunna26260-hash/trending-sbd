@@ -95,13 +95,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     },
     ],
   } : null;
-  // Maintenance mode: block storefront for non-admins (admins keep full access)
-  let adminBypass = false;
-  try {
-    const { getSessionUser } = await import("@/lib/auth");
-    adminBypass = !!(await getSessionUser());
-  } catch {}
-  if (cfg?.maintenance?.enabled && !adminBypass) {
+  /* Maintenance mode: block the storefront for non-admins (admins keep full access).
+     The session cookie is only read when maintenance is actually ON. Reading cookies() on
+     every render opts the whole storefront out of static generation — every page would be
+     re-rendered per visitor, 3-4 DB round-trips each. */
+  if (cfg?.maintenance?.enabled) {
+    let adminBypass = false;
+    try {
+      const { getSessionUser } = await import("@/lib/auth");
+      adminBypass = !!(await getSessionUser());
+    } catch {}
+    if (!adminBypass) {
     const store = cfg.store || {};
     return (
       <html lang="en" suppressHydrationWarning>
@@ -121,7 +125,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         </body>
       </html>
-    );
+      );
+    }
   }
   /* Every one of these originates in Admin → Settings, so a value is not trusted just
      because an admin typed it: a MARKETING/ADMIN account that is phished or compromised

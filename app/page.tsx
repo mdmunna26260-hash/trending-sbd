@@ -13,10 +13,11 @@ import SmartImg from "@/components/smart-img";
 import SafeSection from "@/components/safe-section";
 import { makeReviewLoop } from "@/lib/review-marquee";
 
-// ISR: Cache page for 60s, then revalidate in background
-// First visitor after expiry: gets cached page (fast), fresh page renders in background
-export const dynamic = "force-dynamic";
-// runtime caching via CDN headers keeps it fast; skip build-time DB (small VPS)
+/* ISR: the page is cached and re-rendered in the background, so a visitor never waits for
+   the database. 60s keeps stock badges and the featured collection current; cart and
+   checkout re-check price and stock against the DB, so this cannot cause an oversell.
+   force-dynamic used to make every single page view pay 3-4 Postgres round-trips. */
+export const revalidate = 60;
 
 const DEFAULT_SECTIONS = [
   { id: "hero", enabled: true }, { id: "luxTiles", enabled: true }, { id: "values", enabled: true }, { id: "featured", enabled: true },
