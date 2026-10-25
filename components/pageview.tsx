@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { trackPageView } from "@/components/store";
 
 /* Lightweight session + pageview tracking (feeds the Analytics funnel honestly).
    sid lives in sessionStorage when available, in-memory fallback otherwise. */
@@ -23,6 +24,11 @@ export default function PageViewTracker() {
       if (Date.now() - last < 30 * 60 * 1000) return; // dedup per path per session
       sessionStorage.setItem(key, String(Date.now()));
     } catch {}
+    /* The older behaviour only POSTed to /api/track/event, so Meta never received a
+       PageView on the live site: the browser pixel was never even loaded unless the
+       visitor happened to add to cart. This sends the standard PageView to the pixel
+       and logs it, under the same once-per-path-per-session dedup. */
+    trackPageView(path);
     fetch("/api/track/event", {
       method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
       body: JSON.stringify({ name: "PageView", data: { sid: getSid(), path } }),
