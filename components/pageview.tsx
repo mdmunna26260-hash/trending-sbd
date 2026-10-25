@@ -28,11 +28,13 @@ export default function PageViewTracker() {
        PageView on the live site: the browser pixel was never even loaded unless the
        visitor happened to add to cart. This sends the standard PageView to the pixel
        and logs it, under the same once-per-path-per-session dedup. */
-    trackPageView(path);
-    fetch("/api/track/event", {
-      method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
-      body: JSON.stringify({ name: "PageView", data: { sid: getSid(), path } }),
-    }).catch(() => {});
+    /* One dispatch for both destinations: trackPageView sends the standard PageView to the
+       pixel and POSTs /api/track/event with the sid/path the funnel dashboard reads.
+       This used to be a separate trackEvent() AND a raw fetch → every pageview was
+       written to the tracking table twice. /checkout has its own tracker, so skip it
+       here to keep the count honest. */
+    if (path.startsWith("/checkout")) return;
+    trackPageView(path, { sid: getSid() });
   }, [path]);
   return null;
 }

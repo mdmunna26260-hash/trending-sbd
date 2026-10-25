@@ -83,11 +83,13 @@ export function ensurePixel(): boolean {
   try {
     const w = window as any;
     w.fbq = w.fbq || function (...a: any[]) { (w.fbq.queue = w.fbq.queue || []).push(a); };
-    if (!w.fbq.loaded) {
-      if (!document.getElementById("meta-pixel")) {
-        const s = document.createElement("script"); s.id = "meta-pixel"; s.async = true; s.src = "https://connect.facebook.net/en_US/fbevents.js";
-        document.head.appendChild(s);
-      }
+    /* The DOM element — not a mutable flag — is what makes this idempotent. Two effects
+       can call ensurePixel() in the same tick (the global pageview tracker plus that
+       page's own tracker on /checkout) and `w.fbq.loaded` was still false for both, so
+       the pixel got two init() calls and every event was counted twice. */
+    if (!document.getElementById("meta-pixel")) {
+      const s = document.createElement("script"); s.id = "meta-pixel"; s.async = true; s.src = "https://connect.facebook.net/en_US/fbevents.js";
+      document.head.appendChild(s);
       const cachedPhone = getTrackingPhone();
       // advanced matching: known customer → richer event match quality
       if (cachedPhone) w.fbq("init", pixel, { ph: cachedPhone, external_id: cachedPhone, country: "bd" });
@@ -102,10 +104,10 @@ export function ensurePixel(): boolean {
    (it owns the 30-min per-path dedup). Goes to the browser pixel AND, via
    /api/track/event, to the shop's own analytics; Meta-side it is the event that makes
    the pixel report traffic at all. */
-export function trackPageView(path?: string): string {
+export function trackPageView(path?: string, extra?: Record<string, any>): string {
   try { ensurePixel(); } catch {}
   const p = path || (typeof location !== "undefined" ? location.pathname + location.search : undefined);
-  return trackEvent("PageView", p ? { path: p } : undefined);
+  return trackEvent("PageView", { ...(p ? { path: p } : {}), ...(extra || {}) });
 }
 
 export function trackEvent(name: string, data?: Record<string, any>, opts?: { eventId?: string }): string {
