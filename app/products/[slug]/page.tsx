@@ -17,13 +17,9 @@ import ProductPageReviewForm from "./review-form";
 import RecentlyViewedServer from "@/components/recently-viewed-server";
 import Link from "next/link";
 
-/* ISR-on-demand (see the collections page): cached page, 60s background refresh, no
-   build-time DB dependency. */
+/* ISR — same reasoning as the homepage: a cached PDP with a 60s background
+   revalidate instead of a DB round-trip on every visit. */
 export const revalidate = 60;
-export const dynamicParams = true;
-export function generateStaticParams() {
-  return [];
-}
 // runtime caching via CDN keeps fast; skip build-time prerender (small VPS RAM)
 
 /* The size-chart table needs .sizechart-table for its borders and padding (globals.css
@@ -65,6 +61,18 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     },
     twitter: { card: "summary_large_image", title, description: desc, ...(share ? { image: share.startsWith("http") ? share : base + share } : {}) },
   };
+}
+
+/* Prerendering every slug at BUILD time makes the build depend on the production
+   database (it failed on Vercel: the prerender worker could not reach it). Instead the
+   route is ISR-on-demand: the first request renders and caches the page, every later
+   request is served from the edge cache, and it revalidates in the background every 60s.
+   Same end state for visitors, no build-time DB dependency.
+   An EMPTY generateStaticParams is what turns a dynamic segment into on-demand ISR:
+   nothing is prerendered at build, but each first hit is cached like a static page. */
+export const dynamicParams = true;
+export function generateStaticParams() {
+  return [];
 }
 
 export default async function PDP(props: { params: Promise<{ slug: string }>; searchParams?: Promise<any> }) {

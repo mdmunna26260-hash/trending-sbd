@@ -6,20 +6,21 @@ import { db } from "./db";
    These CREATE TABLE IF NOT EXISTS statements are idempotent and match the
    Prisma schema exactly, so push notifications work immediately after deploy.
    Runs at most once per server process. */
-/* Cold-start cost: these ~40 idempotent ALTER/CREATE statements are serial DB round-trips.
-   On a small VPS every container start (and every deploy) paid for all of them before the
-   first page could render. In production the schema is expected to be migrated
-   (`npm run db:push:prod` / `schema:sync`), so the DDL is skipped: SCHEMA_READY=1 is the
-   default. Set SCHEMA_READY=0 to bring the old self-healing behaviour back. */
-const SKIP_DDL = process.env.NODE_ENV === "production" && process.env.SCHEMA_READY !== "0";
+/* Cold-start cost: these ~40 idempotent ALTER/CREATE statements are serial DB
+   round-trips. On a serverless cold start against a remote Postgres that measured
+   ~30s before the first page could render — the "first visitor after a deploy waits"
+   problem. So in production the DDL is skipped entirely once the schema is known
+   good: SCHEMA_READY=1 in the environment (default) means the migrations were applied
+   at deploy time (`npm run db:push:prod`), and there is nothing for a page render to
+   patch. Set SCHEMA_READY=0 to bring the old self-healing behaviour back. */
+const SKIP = process.env.NODE_ENV === "production" && process.env.SCHEMA_READY !== "0";
 
-/* The guard lives on globalThis as well, so a dev hot-reload (or a second module
-   instance) cannot start the block a second time. */
+// On a warm instance the DDL must not run again either.
 const g = globalThis as unknown as { __szEnsure?: Promise<void> };
 let done: Promise<void> | null = g.__szEnsure ?? null;
 
 export function ensureExtraTables(): Promise<void> {
-  if (SKIP_DDL) return Promise.resolve();
+  if (SKIP) return Promise.resolve();
   if (!done) {
     done = run().catch((e) => { done = null; g.__szEnsure = null; throw e; });
     g.__szEnsure = done;

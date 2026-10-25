@@ -95,10 +95,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     },
     ],
   } : null;
-  /* Maintenance mode: block the storefront for non-admins (admins keep full access).
-     The session cookie is only read when maintenance is actually ON. Reading cookies() on
-     every render opts the whole storefront out of static generation — every page would be
-     re-rendered per visitor, 3-4 DB round-trips each. */
+  /* Maintenance mode: block storefront for non-admins (admins keep full access).
+     The session cookie is only read when maintenance is actually ON. Reading it on every
+     render would opt the whole storefront out of static generation — every page would be
+     re-rendered per visitor (3 DB round-trips each). Off by default, so the normal path
+     never touches cookies. */
   if (cfg?.maintenance?.enabled) {
     let adminBypass = false;
     try {

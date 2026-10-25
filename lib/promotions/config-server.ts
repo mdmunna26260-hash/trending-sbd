@@ -10,6 +10,7 @@
  * failure mode, instant panel. The checkout still re-validates server-side, so
  * nothing about the trust model changes.
  */
+import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 import { loadActivePromotion } from "./repository";
 import { toEnginePromotion } from "./repository";
@@ -26,7 +27,20 @@ function serialize(promotion: unknown) {
   return JSON.parse(JSON.stringify(promotion));
 }
 
-export async function loadClientPromotionConfig(): Promise<ClientPromotionConfig> {
+/* Cached for 60s: cart, checkout and every PDP layout call this on each render, and it
+   costs 1-2 Postgres round-trips. A gift offer that is a minute stale is harmless —
+   checkout re-evaluates the promotion server-side before it charges anyone. */
+const loadCached = unstable_cache(
+  async () => loadClientPromotionConfigUncached(),
+  ["client-promo-config-v1"],
+  { revalidate: 60, tags: ["promotions"] }
+);
+
+export function loadClientPromotionConfig(): Promise<ClientPromotionConfig> {
+  return loadCached();
+}
+
+async function loadClientPromotionConfigUncached(): Promise<ClientPromotionConfig> {
   try {
     const promotion = await loadActivePromotion();
     if (!promotion) return { promotion: null, categories: {} };

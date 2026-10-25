@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { unstable_cache } from "next/cache";
 import { getSettings, publicSettings } from "@/lib/settings";
 import { getCategories } from "@/lib/catalog";
 import { productSearchWhere, resolveCategorySlug, clean } from "@/lib/search";
@@ -11,6 +12,29 @@ import InfiniteGrid from "./infinite-grid";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
+
+/* Aggregates for the shop filters, cached for 60s (see the call site). */
+const getCatalogueFacets = unstable_cache(
+  async () => {
+    const { db } = await import("@/lib/db");
+    const catCounts = await db.product.groupBy({ by: ["categoryId"], where: { status: "ACTIVE" }, _count: { _all: true } });
+    /* Plain array, NOT a Map: unstable_cache serialises its return value, and a Map
+       comes back as {} — which then crashed this page with "countMap.get is not a
+       function". The Map is rebuilt by the caller. */
+    const counts: [number | null, number][] = catCounts.map((c: any) => [c.categoryId as number | null, Number(c._count._all)]);
+    const activeTotal = catCounts.reduce((a, c) => a + c._count._all, 0);
+    // real variant sizes across active products (natural sort: 28…40, then S…XL)
+    const vsRows = await db.productVariant.findMany({
+      where: { stock: { gt: 0 }, product: { status: "ACTIVE" } },
+      select: { size: true }, distinct: ["size"],
+    });
+    const allSizes = vsRows.map((v) => v.size).filter((s): s is string => !!s)
+      .sort((a, b) => (/^\d+$/.test(a) && /^\d+$/.test(b) ? Number(a) - Number(b) : a.localeCompare(b)));
+    return { counts, activeTotal, allSizes };
+  },
+  ["shop-facets-v1"],
+  { revalidate: 60, tags: ["shop-facets"] }
+);
 
 type SP = { q?: string; category?: string; min?: string; max?: string; size?: string; color?: string; avail?: string; sort?: string; onsale?: string };
 
@@ -38,16 +62,12 @@ export default async function ProductsPage(props: { searchParams: Promise<SP> })
     if (slug) params.set("category", slug);
     return "/products" + (params.toString() ? "?" + params.toString() : "");
   };
-  const catCounts = await db.product.groupBy({ by: ["categoryId"], where: { status: "ACTIVE" }, _count: { _all: true } });
-  const countMap = new Map<number | null, number>(catCounts.map((c: any) => [c.categoryId as number | null, Number(c._count._all)]));
-  const activeTotal = catCounts.reduce((a, c) => a + c._count._all, 0);
-  // real variant sizes across active products (natural sort: 28…40, then S…XL)
-  const vsRows = await db.productVariant.findMany({
-    where: { stock: { gt: 0 }, product: { status: "ACTIVE" } },
-    select: { size: true }, distinct: ["size"],
-  });
-  const allSizes = vsRows.map((v) => v.size).filter((s): s is string => !!s)
-    .sort((a, b) => (/^\d+$/.test(a) && /^\d+$/.test(b) ? Number(a) - Number(b) : a.localeCompare(b)));
+  /* Catalogue-wide aggregates: they do not depend on the query string, so caching them
+     takes two Postgres round-trips off every /products visit (this was the page's main
+     cost). 60s stale is invisible on a category count. */
+  const facets = await getCatalogueFacets();
+  const countMap = new Map<number | null, number>(facets.counts);
+  const { activeTotal, allSizes } = facets;
 
   return (
     <>

@@ -112,10 +112,11 @@ const nextConfig = {
           ]},
       /* Private / mutating surfaces: never cached anywhere.
          Cache-Control is a LIST, not a single value: every matching rule appends its own
-         header and the browser obeys the most restrictive one. So this catch-all used to
-         shadow the PUBLIC_HTML rules further down and "/" answered "private, no-store"
-         even though its own rule said public. Scoping it is what lets the storefront be
-         cached at all. */
+         header, and the browser obeys the most restrictive one. So a page can never be
+         made cacheable by the PUBLIC_HTML rule further down while this no-store rule still
+         matches it — which is exactly what was happening: "/" answered "private, no-store"
+         even though the / rule below it said public. Scoping this rule to the genuinely
+         private prefixes is what lets the storefront be cached at all. */
       { source: "/((?!_next/static|api/media|uploads|products|collections|$).*)", headers: [
         { key: "Cache-Control", value: "private, no-store, must-revalidate" },
       ]},

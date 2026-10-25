@@ -5619,10 +5619,21 @@ body { line-height: 1.6; }
 @media (max-width: 900px) {
   .lux-hero-inner { grid-template-columns: 1fr; min-height: auto; }
   .lux-hero-copy { padding: 36px 24px 32px; max-width: none; }
-  .lux-hero-media { height: 62vh; min-height: 420px; }
+  /* 62vh + a 62vh image tile below it meant the first screen was hero + one photo. */
+  .lux-hero-media { height: 48vh; min-height: 320px; }
   .lux-hero-media::after { background: linear-gradient(180deg, #0a0a0a 0%, transparent 18%); }
-  .lux-tiles { grid-template-columns: 1fr; }
-  .lux-tile { min-height: 300px; }
+  /* Mobile: these used to be three full-bleed blocks ~62vh tall each, so the hero and
+     two product photos filled the whole first screen and the shop itself was below the
+     fold. Two compact cards side by side keeps the merchandising without the scroll tax. */
+  .lux-tiles { grid-template-columns: 1fr 1fr; }
+  .lux-tile { min-height: 0; }
+  .lux-tile-dark { grid-column: 1 / -1; padding: 26px 22px; }
+  .lux-tile-dark h3 { font-size: 21px; margin-bottom: 8px; }
+  .lux-tile-dark p { font-size: 11px; margin-bottom: 14px; }
+  .lux-tile-img { aspect-ratio: 4 / 5; }
+  .lux-tile-label { padding: 16px 14px 12px; }
+  .lux-tile-label span { font-size: 8px; }
+  .lux-tile-label h4 { font-size: 12px; letter-spacing: .06em; }
 }
 
 /* ================= CHECKOUT NEW — DARK LUXURY (screenshot match) =====

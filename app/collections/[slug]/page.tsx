@@ -7,14 +7,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { clean } from "@/lib/search";
 
-/* ISR-on-demand: first hit renders and caches, later hits come from cache, background
-   refresh every 60s. No build-time DB dependency (an empty generateStaticParams turns a
-   dynamic segment into on-demand ISR without prerendering anything). */
+/* ISR: cached collection page, refreshed in the background every 60s. */
 export const revalidate = 60;
-export const dynamicParams = true;
-export function generateStaticParams() {
-  return [];
-}
 
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
   const params = await props.params;
@@ -27,6 +21,13 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
     alternates: { canonical: `/collections/${params.slug}` },
     openGraph: { type: "website", title: t, description: clean(col.subtitle) || "" },
   };
+}
+
+/* ISR-on-demand (see the PDP for why the build must not need the DB):
+   first hit renders + caches, later hits come from cache, background refresh every 60s. */
+export const dynamicParams = true;
+export function generateStaticParams() {
+  return [];
 }
 
 export default async function CollectionPage(props: { params: Promise<{ slug: string }> }) {

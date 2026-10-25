@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 import { renderVariant, isVariantWidth } from "@/lib/image-variants";
 export const dynamic = "force-dynamic";
@@ -30,8 +31,45 @@ async function buildAndStore(id: string, width: number, index: Record<string, { 
   return bytes;
 }
 
+/* Byte cache in front of Postgres.
+   Every photo is a BLOB in the database, so serving one image used to cost TWO round-trips
+   to Neon (read variantsJson, then read the variant blob) plus a lambda cold start — measured
+   at 1.4-2.8s per image on the live site, with 70 images on the homepage.
+   Media ids are immutable (a re-upload mints a new id), so the bytes never change and can be
+   cached for a year. The Next data cache survives across lambda invocations and is far cheaper
+   than a DB call, so this removes the database from the image path entirely on a warm entry. */
+const readVariantBytes = unstable_cache(
+  async (mediaId: string, variant: string) => {
+    const m = await db.media.findUnique({
+      where: { id: mediaId },
+      select: { variantsJson: true },
+    });
+    if (!m) return null;
+    let index: Record<string, { id: string; size: number }> = {};
+    try { if (m.variantsJson) index = JSON.parse(m.variantsJson); } catch {}
+    const hit = index[variant];
+    if (hit?.id) {
+      const row = await db.media.findUnique({ where: { id: hit.id }, select: { data: true } });
+      if (row?.data) return { bytes: Buffer.from(row.data).toString("base64"), mime: "image/webp" };
+    }
+    return null;
+  },
+  ["media-variant-v1"],
+  { revalidate: 31536000, tags: ["media"] }
+);
+
 export async function GET(_: Request, props: Ctx) {
   const params = await props.params;
+  /* Fast path: the variant bytes are in the data cache, so the database is not touched
+     at all — not even for the index. */
+  const pre = await readVariantBytes(params.id, params.variant).catch(() => null);
+  if (pre) {
+    const buf = Buffer.from(pre.bytes, "base64");
+    return new Response(new Uint8Array(buf), {
+      headers: { "Content-Type": pre.mime, "Content-Length": String(buf.length), "Cache-Control": CACHE },
+    });
+  }
+
   const m = await db.media.findUnique({
     where: { id: params.id },
     select: { variantsJson: true }, // never pull the big primary blob just to read the index
@@ -43,6 +81,7 @@ export async function GET(_: Request, props: Ctx) {
 
   const hit = index[params.variant];
   if (hit?.id) {
+    // (the cache was already checked at the top; reaching here means it missed)
     const row = await db.media.findUnique({ where: { id: hit.id }, select: { data: true, size: true } });
     if (row) {
       return new Response(new Uint8Array(row.data), {
