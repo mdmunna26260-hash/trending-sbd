@@ -243,7 +243,16 @@ export async function POST(req: Request) {
       `👤 ${name} (${cleanPhone})\n💰 ৳${Math.round(total).toLocaleString("en-IN")} · ${paymentMethod}\n📍 ${area === "INSIDE_DHAKA" ? "Inside Dhaka" : "Outside Dhaka"}\n📦 ${orderItems.reduce((a, i) => a + i.qty, 0)} item(s)${appliedCode ? `\n🎟 ${appliedCode}` : ""}${risk.level !== "LOW" ? `\n⚠ Risk: ${risk.level}` : ""}`,
       code).catch(() => {});
 
-    return NextResponse.json({ ok: true, code, total, risk: risk.level });
+    const contents = orderItems.map((item) => ({ id: String(item.productId), quantity: item.qty, item_price: item.price }));
+    return NextResponse.json({
+      ok: true,
+      code,
+      total,
+      risk: risk.level,
+      contentIds: [...new Set(contents.map((item) => item.id))],
+      contents,
+      numItems: contents.reduce((sum, item) => sum + item.quantity, 0),
+    });
   } catch (e: any) {
     if (e instanceof CheckoutValidationError || e instanceof CouponValidationError) {
       return NextResponse.json({ error: e.message }, { status: e instanceof RecoveryError ? e.status : 400 });

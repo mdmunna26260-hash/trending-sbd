@@ -20,8 +20,7 @@ npm run dev          # http://localhost:3000
 
 ### Seeded admin accounts
 
-The seed creates `trendings@gmail.com` (Super Admin, default password `trendings2026`) and `orders@sinzo.com.bd` (Order Manager, default `trendings2026`).
-`SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASS` and `SEED_MANAGER_EMAIL` / `SEED_MANAGER_PASS` can override the defaults. If you don't set them, the defaults above are used and printed to the console during seeding.
+The local development seed creates a Super Admin and Order Manager. Set `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASS`, `SEED_MANAGER_EMAIL`, and `SEED_MANAGER_PASS` to customize them. Production or remote-PostgreSQL seeds now fail closed unless both password variables are explicitly set to unique values of at least 16 characters; the seed never prints passwords. Do not run a production seed against a live store without an approved backup and change plan.
 
 ---
 

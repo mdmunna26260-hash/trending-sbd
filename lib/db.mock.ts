@@ -308,4 +308,4 @@ export const mockDb: any = new Proxy(
   }
 );
 
-console.log("[db.mock] Mock DB active — storefront will render with seed data. Login: trendings@gmail.com / trendings2026");
+console.log("[db.mock] Mock DB active — local demo data only; production startup refuses this fallback.");

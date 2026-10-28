@@ -1,0 +1,168 @@
+route_pattern,kind,source_file,verification_status,evidence_or_blocker
+/account,page,app/account/page.tsx,PASS,HTTP 200; no customer session.
+/admin/analytics,page,app/admin/(panel)/analytics/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/audit,page,app/admin/(panel)/audit/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/blog,page,app/admin/(panel)/blog/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/campaigns,page,app/admin/(panel)/campaigns/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/catalog,page,app/admin/(panel)/catalog/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/coupons,page,app/admin/(panel)/coupons/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/couriers,page,app/admin/(panel)/couriers/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/customers,page,app/admin/(panel)/customers/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/dashboard,page,app/admin/(panel)/dashboard/page.tsx,PASS (unauthenticated redirect markup),HTTP 200 streaming response contains login redirect markup.
+/admin/inbox,page,app/admin/(panel)/inbox/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/links,page,app/admin/(panel)/links/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/logs,page,app/admin/(panel)/logs/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/loyalty,page,app/admin/(panel)/loyalty/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/marketing,page,app/admin/(panel)/marketing/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/orders/:id/invoice,page,app/admin/(panel)/orders/[id]/invoice/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/orders/:id,page,app/admin/(panel)/orders/[id]/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/orders/:id/receipt,page,app/admin/(panel)/orders/[id]/receipt/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/orders,page,app/admin/(panel)/orders/page.tsx,PASS (unauthenticated redirect markup),HTTP 200 streaming response contains login redirect markup.
+/admin/payments,page,app/admin/(panel)/payments/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/products,page,app/admin/(panel)/products/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/profit,page,app/admin/(panel)/profit/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/promotions,page,app/admin/(panel)/promotions/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/reviews,page,app/admin/(panel)/reviews/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/scan,page,app/admin/(panel)/scan/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/security,page,app/admin/(panel)/security/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/settings,page,app/admin/(panel)/settings/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/sms,page,app/admin/(panel)/sms/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/stock,page,app/admin/(panel)/stock/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/tracking,page,app/admin/(panel)/tracking/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/users,page,app/admin/(panel)/users/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/waitlist,page,app/admin/(panel)/waitlist/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/whatsapp/:id,page,app/admin/(panel)/whatsapp/[id]/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/whatsapp/compose,page,app/admin/(panel)/whatsapp/compose/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/whatsapp/devices,page,app/admin/(panel)/whatsapp/devices/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/whatsapp/new,page,app/admin/(panel)/whatsapp/new/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/whatsapp,page,app/admin/(panel)/whatsapp/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/whatsapp/templates,page,app/admin/(panel)/whatsapp/templates/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/login,page,app/admin/login/page.tsx,PASS,HTTP 200 login page.
+/admin,page,app/admin/page.tsx,PASS (unauthenticated redirect markup),HTTP 200 streaming response contains login redirect markup; private-data confidentiality not separately verified.
+/admin/reset,page,app/admin/reset/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/admin/slip/:id,page,app/admin/slip/[id]/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/account/update,API,app/api/account/update/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/abandoned/:id/convert,API,app/api/admin/abandoned/[id]/convert/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/abandoned/:id/link,API,app/api/admin/abandoned/[id]/link/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/abandoned/:id/retry,API,app/api/admin/abandoned/[id]/retry/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/abandoned/:id,API,app/api/admin/abandoned/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/abandoned,API,app/api/admin/abandoned/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/abandoned-recover,API,app/api/admin/abandoned-recover/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/abandoned-recover/settings,API,app/api/admin/abandoned-recover/settings/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/blacklist,API,app/api/admin/blacklist/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/blog/:id,API,app/api/admin/blog/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/blog,API,app/api/admin/blog/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/campaigns/:id,API,app/api/admin/campaigns/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/campaigns,API,app/api/admin/campaigns/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/categories/:id,API,app/api/admin/categories/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/categories,API,app/api/admin/categories/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/collections/:id,API,app/api/admin/collections/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/collections,API,app/api/admin/collections/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/color-groups,API,app/api/admin/color-groups/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/coupons/:id,API,app/api/admin/coupons/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/coupons,API,app/api/admin/coupons/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/courier/test,API,app/api/admin/courier/test/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/export,API,app/api/admin/export/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/forgot-password,API,app/api/admin/forgot-password/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/fraud-report,API,app/api/admin/fraud-report/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/global-search,API,app/api/admin/global-search/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/inbox,API,app/api/admin/inbox/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/links,API,app/api/admin/links/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/login/2fa,API,app/api/admin/login/2fa/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/login,API,app/api/admin/login/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/logout,API,app/api/admin/logout/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/logs,API,app/api/admin/logs/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/loyalty,API,app/api/admin/loyalty/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/media/optimize,API,app/api/admin/media/optimize/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/notifications,API,app/api/admin/notifications/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/notifications/test,API,app/api/admin/notifications/test/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/orders/:id/courier,API,app/api/admin/orders/[id]/courier/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/orders/:id/fraudcheck,API,app/api/admin/orders/[id]/fraudcheck/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/orders/:id/payments,API,app/api/admin/orders/[id]/payments/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/orders/:id,API,app/api/admin/orders/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/orders/bulk,API,app/api/admin/orders/bulk/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/orders,API,app/api/admin/orders/route.ts,PASS (auth gate),HTTP 401 without session.
+/api/admin/products/:id/duplicate,API,app/api/admin/products/[id]/duplicate/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/products/:id,API,app/api/admin/products/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/products/reorder,API,app/api/admin/products/reorder/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/products,API,app/api/admin/products/route.ts,PASS (auth gate),HTTP 401 without session.
+/api/admin/promotions/:id,API,app/api/admin/promotions/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/promotions/preview,API,app/api/admin/promotions/preview/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/promotions,API,app/api/admin/promotions/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/push,API,app/api/admin/push/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/reset-password,API,app/api/admin/reset-password/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/review-requests,API,app/api/admin/review-requests/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/reviews/:id,API,app/api/admin/reviews/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/scan,API,app/api/admin/scan/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/security,API,app/api/admin/security/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/settings,API,app/api/admin/settings/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/sms,API,app/api/admin/sms/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/stock,API,app/api/admin/stock/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/tracking/test,API,app/api/admin/tracking/test/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/upload,API,app/api/admin/upload/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/users/:id,API,app/api/admin/users/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/users,API,app/api/admin/users/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/waitlist,API,app/api/admin/waitlist/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/audience,API,app/api/admin/whatsapp/audience/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/broadcasts/:id,API,app/api/admin/whatsapp/broadcasts/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/broadcasts,API,app/api/admin/whatsapp/broadcasts/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/devices,API,app/api/admin/whatsapp/devices/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/logout,API,app/api/admin/whatsapp/logout/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/media,API,app/api/admin/whatsapp/media/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/optouts,API,app/api/admin/whatsapp/optouts/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/order,API,app/api/admin/whatsapp/order/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/preview,API,app/api/admin/whatsapp/preview/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/qr,API,app/api/admin/whatsapp/qr/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp,API,app/api/admin/whatsapp/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/send,API,app/api/admin/whatsapp/send/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whatsapp/templates,API,app/api/admin/whatsapp/templates/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/admin/whoami,API,app/api/admin/whoami/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/auth/google/callback,API,app/api/auth/google/callback/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/auth/google,API,app/api/auth/google/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/auth/login,API,app/api/auth/login/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/auth/logout,API,app/api/auth/logout/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/auth/me,API,app/api/auth/me/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/auth/register,API,app/api/auth/register/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/cart/variant,API,app/api/cart/variant/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/checkout/recover,API,app/api/checkout/recover/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/checkout,API,app/api/checkout/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/checkout/start,API,app/api/checkout/start/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/client-error,API,app/api/client-error/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/coupon,API,app/api/coupon/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/health,API,app/api/health/route.ts,PASS,HTTP 200 JSON health response in mock DB preview.
+/api/media/:id/:variant,API,app/api/media/[id]/[variant]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/media/:id/blur,API,app/api/media/[id]/blur/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/media/:id,API,app/api/media/[id]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/newsletter,API,app/api/newsletter/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/newsletter/unsubscribe,API,app/api/newsletter/unsubscribe/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/promotions/active,API,app/api/promotions/active/route.ts,PASS,HTTP 200 in mock DB preview.
+/api/promotions/evaluate,API,app/api/promotions/evaluate/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/push,API,app/api/push/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/reviews,API,app/api/reviews/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/reviews/upload,API,app/api/reviews/upload/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/search,API,app/api/search/route.ts,PASS,HTTP 200 for q=shirt in mock DB preview.
+/api/track/courier,API,app/api/track/courier/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/track/event,API,app/api/track/event/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/track/order,API,app/api/track/order/route.ts,PASS (method gate only),HTTP 405 for GET; POST lookup not exercised.
+/api/wa/device,API,app/api/wa/device/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/wa/inbound,API,app/api/wa/inbound/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/wa/receipt,API,app/api/wa/receipt/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/wa/tick,API,app/api/wa/tick/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/api/waitlist,API,app/api/waitlist/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/blog/:slug,page,app/blog/[slug]/page.tsx,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/blog,page,app/blog/page.tsx,PASS,HTTP 200; mock DB empty-state rendering.
+/cart,page,app/cart/page.tsx,PASS,HTTP 200; cart mutations/persistence not exercised.
+/checkout,page,app/checkout/page.tsx,PASS,HTTP 200; no order was submitted.
+/collections/:slug,page,app/collections/[slug]/page.tsx,PASS (sample slugs),"HTTP 200 for best-sellers, new-arrivals, and sale using mock data."
+/combo,page,app/combo/page.tsx,PASS,HTTP 200; mock data only.
+/invoice/:code,page,app/invoice/[code]/page.tsx,PASS (invalid-code form only),HTTP 200 for placeholder code; valid order invoice authorization not tested.
+/l/:slug,API,app/l/[slug]/route.ts,NOT TESTED,Source-discovered route; direct/live/browser workflow verification unavailable in this pass.
+/login,page,app/login/page.tsx,PASS,HTTP 200.
+/order/success,page,app/order/success/page.tsx,PASS,HTTP 200 with no order parameters; no Purchase event was submitted.
+/,page,app/page.tsx,PASS,HTTP 200; development mock DB preview only.
+/products/:slug,page,app/products/[slug]/page.tsx,PASS (sample slugs),HTTP 200 for oversized-linen-shirt and camel-wool-overcoat using mock data.
+/products,page,app/products/page.tsx,PASS,HTTP 200; development mock DB preview only.
+/returns,page,app/returns/page.tsx,PASS,HTTP 200; development mock DB preview only.
+/robots.txt,metadata,app/robots.ts,PASS,HTTP 200; robots.txt content returned.
+/sitemap.xml,metadata,app/sitemap.ts,PASS,HTTP 200; sitemap.xml content returned.
+/track,page,app/track/page.tsx,PASS,HTTP 200; tracking workflow actions not exercised.

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { toast } from "./store";
+import { getTrackingPhone, toast } from "./store";
 
 /* Browser push opt-in.
    variant="card" → order success page: manual Enable button (the global
@@ -32,7 +32,7 @@ export default function PushOptIn({ phone, code, variant = "card" }: { phone?: s
       if (!sub) {
         sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicKey) as any });
       }
-      let sendPhone = phone || "";
+      let sendPhone = phone || getTrackingPhone();
       if (!sendPhone) {
         try {
           const me = await fetch("/api/auth/me").then((r) => (r.ok ? r.json() : null));
@@ -64,7 +64,7 @@ export default function PushOptIn({ phone, code, variant = "card" }: { phone?: s
           const j = await r.json().catch(() => ({}));
           if (j.subscribed) {
             // keep the phone fresh (e.g. just-logged-in / new order phone)
-            const p = phone || "";
+            const p = phone || getTrackingPhone();
             if (p) await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription: sub.toJSON(), phone: p }) }).catch(() => {});
             return setState("on");
           }

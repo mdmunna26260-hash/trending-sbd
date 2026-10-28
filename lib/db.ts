@@ -3,22 +3,22 @@ const globalAny: any = global;
 let _prisma: any = (globalAny as any).__prisma;
 if (!_prisma) {
   try {
-    // Attempt real PrismaClient (needs `prisma generate` + binary engine).
-    // In the Arena sandbox binaries.prisma.sh is blocked, so this throws and we
-    // fall back to the mock DB which renders the storefront with seed data.
+    // Attempt the real PrismaClient (needs `prisma generate` + engine). Development
+    // previews may use mock data if it is unavailable; production fails closed below.
     const { PrismaClient } = require("@prisma/client");
     _prisma = new PrismaClient({
       log: process.env.NODE_ENV === "production" ? ["error"] : ["warn", "error"],
     });
     // test that it actually initialized (the placeholder throws on new)
     if (!_prisma.setting) throw new Error("Prisma client not initialized");
-  } catch (e: any) {
-    console.warn("[db] PrismaClient not available — using mock DB for preview:", e?.message);
-    /* Production must never serve a mock database silently: checkout would appear
-       to work while nothing is persisted. Surface it loudly instead. */
+  } catch {
+    /* Fail closed in production. A mock database would make checkout appear to
+       succeed while discarding real orders and could expose demo admin access. */
     if (process.env.NODE_ENV === "production") {
-      console.error("[db] CRITICAL: PrismaClient failed to initialise in production — MOCK DB in use. Real orders will NOT be saved.", e?.message);
+      console.error("[db] CRITICAL: PrismaClient failed to initialize in production; refusing to start without the real database.");
+      throw new Error("[db] Production database client initialization failed; refusing to use the mock database.");
     }
+    console.warn("[db] PrismaClient unavailable; applying the development-only mock database fallback.");
     const { mockDb } = require("./db.mock");
     _prisma = mockDb;
   }

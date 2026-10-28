@@ -1,22 +1,16 @@
 import Link from "next/link";
-import PurchaseTracker from "./tracker";
 import PushOptIn from "@/components/push-optin";
 
 export const metadata = { title: "Order Confirmed" };
 
 export default async function SuccessPage(
-  props: { searchParams: Promise<{ code?: string; total?: string; eid?: string; ids?: string; num?: string; ph?: string }> }
+  props: { searchParams: Promise<{ code?: string; total?: string }> }
 ) {
   const searchParams = await props.searchParams;
   const code = searchParams.code || "";
   const total = searchParams.total || "";
-  const eid = searchParams.eid || "";
-  const ids = (searchParams.ids || "").split(",").filter(Boolean);
-  const num = parseInt(searchParams.num || "0", 10) || 0;
-  const ph = searchParams.ph || "";
   return (
     <div className="success-wrap">
-      {eid && <PurchaseTracker eid={eid} total={Number(total) || 0} ids={ids} num={num} phone={ph} />}
       <div className="check">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path className="check-path" d="M20 6 9 17l-5-5"/></svg>
       </div>
@@ -37,7 +31,7 @@ export default async function SuccessPage(
         <Link className="btn btn-outline" href="/products">Continue Shopping</Link>
       </div>
       <div style={{ maxWidth: 420, margin: "22px auto 0" }}>
-        <PushOptIn phone={ph} code={code} />
+        <PushOptIn code={code} />
       </div>
     </div>
   );
