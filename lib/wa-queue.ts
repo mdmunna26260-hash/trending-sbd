@@ -461,8 +461,9 @@ export function sampleVars(s: SettingsMap, rules = waRules(s)): WaVars {
     courier: "Steadfast",
     courierLine: "Courier: Steadfast",
     trackingLine: "Consignment: STF-8892311",
-    product: `${site}/products/demo`,
-    review: `${site}/products/demo#reviews`,
+    // Preview/test messages must not point at the non-existent seeded demo slug.
+    product: `${site}/products`,
+    review: `${site}/products`,
     coupon,
     couponLine: `🎟 Poroborti order e *${coupon}* code diye discount nin.`,
     stopLine: rules.stopLine ? "\nOffer bondho korte 'STOP' likhun." : "",

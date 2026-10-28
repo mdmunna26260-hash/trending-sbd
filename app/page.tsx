@@ -9,6 +9,7 @@ import { ProductCard } from "@/components/parts";
 import { imgSrc } from "@/components/img-src";
 import { CartProvider } from "@/components/store";
 import Carousel from "@/components/home/carousel";
+import HeroBanner from "@/components/home/hero-banner";
 import SmartImg from "@/components/smart-img";
 import SafeSection from "@/components/safe-section";
 import { makeReviewLoop } from "@/lib/review-marquee";
@@ -20,7 +21,7 @@ import { makeReviewLoop } from "@/lib/review-marquee";
 export const revalidate = 60;
 
 const DEFAULT_SECTIONS = [
-  { id: "hero", enabled: true }, { id: "luxTiles", enabled: true }, { id: "values", enabled: true }, { id: "featured", enabled: true },
+  { id: "hero", enabled: true }, { id: "values", enabled: true }, { id: "featured", enabled: true },
   { id: "categories", enabled: true }, { id: "promo", enabled: true }, { id: "bestsellers", enabled: true },
   { id: "testimonials", enabled: true },
 ];
@@ -144,41 +145,7 @@ async function HomeContent() {
 
 
   const sections: Record<string, React.ReactNode> = {
-    hero: (
-      <section className="lux-hero" key="hero">
-        <div className="lux-hero-inner">
-          <div className="lux-hero-copy">
-            <div className="lux-hero-eyebrow">The Collection</div>
-            <h1><span>NEW</span><span className="gold">ARRIVALS</span></h1>
-            <div className="lux-hero-sub">Discover the Pre-Fall Season — refined silhouettes, breathable fabrics, crafted for Dhaka.</div>
-            <Link className="lux-hero-btn" href="/products" prefetch>Explore Now</Link>
-          </div>
-          <div className="lux-hero-media">
-            <img src="/uploads/seed/lux-hero.jpg" alt="New Arrivals — luxury" />
-          </div>
-        </div>
-      </section>
-    ),
-    luxTiles: (
-      <section className="lux-tiles" key="luxTiles">
-        <Link href="/collections/best-sellers" className="lux-tile lux-tile-dark">
-          <div>
-            <p style={{ fontFamily: "var(--font-mono)", fontSize: "10px", letterSpacing: ".18em", color: "#c9a86a", marginBottom: 12 }}>(1) Featured</p>
-            <h3>FEATURED<br/><span>BRANDS</span></h3>
-            <p>Saint Laurent, Bottega Veneta,<br/>The Row — curated for Dhaka.</p>
-            <span className="lux-link">Shop Now</span>
-          </div>
-        </Link>
-        <Link href="/products/camel-wool-overcoat" className="lux-tile lux-tile-img">
-          <img src="/uploads/seed/p-coat.jpg" alt="New In" />
-          <div className="lux-tile-label"><span>(2) New In</span><h4>Outerwear Edit</h4></div>
-        </Link>
-        <Link href="/products/tan-leather-tote" className="lux-tile lux-tile-img">
-          <img src="/uploads/seed/p-bag.jpg" alt="Accessories" />
-          <div className="lux-tile-label"><span>(3) Accessories</span><h4>Leather & Gold</h4></div>
-        </Link>
-      </section>
-    ),
+    hero: <HeroBanner key="hero" images={Array.isArray(hp.heroImages) ? hp.heroImages : (hp.heroImage ? [hp.heroImage] : [])} title={hp.heroTitle} subtitle={hp.heroSubtitle} shopHref={hp.heroShopHref || "/products"} offerHref={hp.heroOfferHref || "/collections/best-sellers"} />,
     values: (
       <div className="ed-ticker" key="values" role="marquee" aria-hidden="true">
         <div className="ed-ticker-track">

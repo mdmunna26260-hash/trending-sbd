@@ -296,6 +296,31 @@ export default function SettingsClient({ groups, user, userCount, hasCourier, co
       </div>
     </div>
   );
+  const HeroImagesField = () => {
+    const images: string[] = Array.isArray(g.homepage?.heroImages) ? g.homepage.heroImages : (g.homepage?.heroImage ? [g.homepage.heroImage] : []);
+    const uploadMany = async (files: FileList | null) => {
+      if (!files?.length) return;
+      setBusy(true); setMsg("Uploading hero images…");
+      const uploaded: string[] = [];
+      for (const file of Array.from(files)) {
+        const fd = new FormData(); fd.append("file", file);
+        const r = await afetch("/api/admin/upload", { method: "POST", body: fd });
+        const j = await r.json();
+        if (r.ok && j.url) uploaded.push(j.url);
+        else { setMsg(j.error || "Upload failed"); break; }
+      }
+      setG((x: any) => ({ ...x, homepage: { ...x.homepage, heroImages: [...(Array.isArray(x.homepage?.heroImages) ? x.homepage.heroImages : (x.homepage?.heroImage ? [x.homepage.heroImage] : [])), ...uploaded] } }));
+      setBusy(false); if (uploaded.length) setMsg(`${uploaded.length} hero image(s) uploaded — save homepage to publish`);
+      setTimeout(() => setMsg(""), 3500);
+    };
+    return <div className="af full"><label>Hero images — upload multiple images for rotating slides</label>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+        {images.map((url, i) => <div key={`${url}-${i}`} style={{ position: "relative" }}><img src={url} alt={`Hero slide ${i + 1}`} style={{ width: 96, height: 64, objectFit: "cover", borderRadius: 4 }} /><button type="button" className="abtn" aria-label={`Remove slide ${i + 1}`} onClick={() => setG((x: any) => ({ ...x, homepage: { ...x.homepage, heroImages: images.filter((_, n) => n !== i) } }))}>Remove</button></div>)}
+        <label className="abtn" style={{ cursor: "pointer" }}>⬆ Upload images<input type="file" accept="image/*" multiple hidden onChange={(e) => { uploadMany(e.target.files); e.target.value = ""; }} /></label>
+      </div>
+      <div style={{ display: "flex", gap: 12, marginTop: 12 }}><div className="af"><label>Shop All link</label><input value={g.homepage?.heroShopHref || "/products"} onChange={(e) => setG({ ...g, homepage: { ...g.homepage, heroShopHref: e.target.value } })} /></div><div className="af"><label>View Offer link</label><input value={g.homepage?.heroOfferHref || "/collections/best-sellers"} onChange={(e) => setG({ ...g, homepage: { ...g.homepage, heroOfferHref: e.target.value } })} /></div></div>
+    </div>;
+  };
   const F = ({ k, label, type = "text", group }: any) => (
     <div className="af">
       <label>{label}</label>
@@ -371,7 +396,7 @@ export default function SettingsClient({ groups, user, userCount, hasCourier, co
             <div className="af full"><label>Hero headline (supports line breaks)</label><textarea style={{ minHeight: 60 }} value={g.homepage?.heroTitle || ""} onChange={(e) => setG({ ...g, homepage: { ...g.homepage, heroTitle: e.target.value } })} /></div>
             <div className="af full"><label>Hero subtitle</label><input value={g.homepage?.heroSubtitle || ""} onChange={(e) => setG({ ...g, homepage: { ...g.homepage, heroSubtitle: e.target.value } })} /></div>
             <F k="heroCta" label="Hero button text" group="homepage" />
-            <ImgField k="heroImage" label="Hero banner image (upload or paste URL)" group="homepage" />
+            <HeroImagesField />
             <F k="promoTitle" label="Promo banner title" group="homepage" />
             <F k="promoText" label="Promo banner text" group="homepage" />
             <ImgField k="promoImage" label="Promo banner image (upload or paste URL)" group="homepage" />
@@ -391,7 +416,7 @@ export default function SettingsClient({ groups, user, userCount, hasCourier, co
               <div className="af full"><label>Hero headline</label><textarea style={{ minHeight: 50 }} value={g.homepage?.heroTitle || ""} onChange={(e) => setG({ ...g, homepage: { ...g.homepage, heroTitle: e.target.value } })} /></div>
               <div className="af full"><label>Hero subtitle</label><input value={g.homepage?.heroSubtitle || ""} onChange={(e) => setG({ ...g, homepage: { ...g.homepage, heroSubtitle: e.target.value } })} /></div>
               <F k="heroCta" label="Hero button text" group="homepage" />
-              <ImgField k="heroImage" label="Hero banner image" group="homepage" />
+              <HeroImagesField />
               <div className="full">{saveBtn("homepage")}</div>
             </div>
           </div>
