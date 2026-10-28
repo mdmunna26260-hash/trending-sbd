@@ -1,6 +1,5 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { loader } = require('./load-ts.cjs');
@@ -192,13 +191,9 @@ test('disabled/deleted accounts and revoked legacy/URL tokens are refused', asyn
   current = null;
   assert.equal(await auth.verifySessionToken(legacy), null);
 });
-test('production customer sessions do not accept the published dev signing key', () => {
+test('production customer sessions fail fast when configured with the published dev signing key', () => {
   const modules = authLoader({}, { NODE_ENV: 'production', SESSION_SECRET: 'dev-secret-change-me' });
-  const customer = modules('lib/customer-auth.ts');
-  const body = Buffer.from(JSON.stringify({ id: 7, phone: '01712345678', name: 'Customer', kind: 'customer', exp: Date.now() + 60000 })).toString('base64url');
-  const forged = body + '.' + crypto.createHmac('sha256', 'dev-secret-change-me').update(body).digest('base64url');
-  assert.equal(customer.verifyCustomerToken(forged), null);
-  assert.equal(customer.customerCookie('token').secure, true);
+  assert.throws(() => modules('lib/customer-auth.ts'), /SESSION_SECRET is missing or a placeholder in production/);
 });
 test('production URL tokens are disabled for both account and request paths', async () => {
   const modules = authLoader({ customer: { findUnique: async () => ({ phone: '01712345678', name: 'Customer' }) } }, { NODE_ENV: 'production', SESSION_SECRET: 'test-production-secret', AUTH_URL_TOKEN: '0' });

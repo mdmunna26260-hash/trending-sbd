@@ -246,7 +246,6 @@ export default function CheckoutPage() {
     if (busy || cbusy || !codEnabled || recoveryStage === "choice") return;
     if (!validate()) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     orderInFlight.current = true; captureRequest.current?.abort(); setBusy(true);
-    trackEvent("AddPaymentInfo", { value: total, currency: "BDT" });
     const eventId = purchaseEvent.current || (purchaseEvent.current = newEventId());
     try {
       const r = await fetch("/api/checkout", {
@@ -262,9 +261,20 @@ export default function CheckoutPage() {
       const j = await r.json();
       if (r.ok) {
         clearCaptureKey(); clear();
-        const ids = [...new Set(lines.map((l) => String(l.productId)))].join(",");
-        const num = lines.reduce((s, l) => s + l.qty, 0);
-        router.push(`/order/success?code=${j.code}&total=${j.total}&eid=${encodeURIComponent(eventId)}&ids=${ids}&num=${num}&ph=${encodeURIComponent(normalizeBDPhone(form.phone))}`);
+        // Fire the browser Purchase only after the server confirms the committed order.
+        // Its value and item data come from the server response, not cart/localStorage.
+        // The matching authoritative CAPI event is sent by /api/checkout itself.
+        if (!j.reused) {
+          trackEvent("Purchase", {
+            value: Number(j.total),
+            currency: "BDT",
+            content_type: "product",
+            content_ids: Array.isArray(j.contentIds) ? j.contentIds : [],
+            contents: Array.isArray(j.contents) ? j.contents : [],
+            num_items: Number(j.numItems) || 0,
+          }, { eventId });
+        }
+        router.push(`/order/success?code=${encodeURIComponent(String(j.code || ""))}&total=${encodeURIComponent(String(j.total ?? ""))}`);
       } else {
         toast(j.error || "Could not place order");
         if (j.errors) setErrors(j.errors);

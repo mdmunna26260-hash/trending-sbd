@@ -2,6 +2,7 @@
    Run: npm run db:seed */
 const { PrismaClient } = require("@prisma/client");
 const bcrypt = require("bcryptjs");
+const { assertSafeSeedEnvironment } = require("./seed-safety");
 const prisma = new PrismaClient();
 
 const DEFAULT_SETTINGS = {
@@ -80,6 +81,7 @@ const DEFAULT_SETTINGS = {
 };
 
 async function main() {
+  assertSafeSeedEnvironment();
   console.log("Seeding…");
 
   // ---- Settings ----
@@ -92,8 +94,7 @@ async function main() {
   }
 
 // ---- Users ----
-// Default seeded admin: trendings@gmail.com / trendings2026
-// Override via SEED_ADMIN_EMAIL/SEED_ADMIN_PASS and SEED_MANAGER_EMAIL/SEED_MANAGER_PASS.
+// Local development defaults only. Production/remote seeds require explicitly set, unique secrets.
 const adminEmail = (process.env.SEED_ADMIN_EMAIL || "trendings@gmail.com").trim();
 const adminPassRaw = process.env.SEED_ADMIN_PASS || "trendings2026";
 const adminHash = await bcrypt.hash(adminPassRaw, 10);
@@ -104,10 +105,10 @@ if (!adminUser) {
 }
 if (adminUser) {
   await prisma.user.update({ where: { id: adminUser.id }, data: { password: adminHash, active: true } });
-  console.log(`[seed] admin login → ${adminUser.email} / ${adminPassRaw} ${process.env.SEED_ADMIN_PASS ? "(from SEED_ADMIN_PASS)" : "(default)"}`);
+  console.log(`[seed] admin account ready: ${adminUser.email}`);
 } else {
   await prisma.user.create({ data: { email: adminEmail, password: adminHash, name: "Super Admin", role: "SUPER_ADMIN" } });
-  console.log(`[seed] admin login → ${adminEmail} / ${adminPassRaw} ${process.env.SEED_ADMIN_PASS ? "(from SEED_ADMIN_PASS)" : "(default)"}`);
+  console.log(`[seed] admin account ready: ${adminEmail}`);
 }
 const mgrEmail = (process.env.SEED_MANAGER_EMAIL || "orders@sinzo.com.bd").trim();
 const mgrPassRaw = process.env.SEED_MANAGER_PASS || "trendings2026";
@@ -119,10 +120,10 @@ if (!mgrUser) {
 }
 if (mgrUser) {
   await prisma.user.update({ where: { id: mgrUser.id }, data: { password: mgrHash, active: true } });
-  console.log(`[seed] manager login → ${mgrUser.email} / ${mgrPassRaw} ${process.env.SEED_MANAGER_PASS ? "(from SEED_MANAGER_PASS)" : "(default)"}`);
+  console.log(`[seed] manager account ready: ${mgrUser.email}`);
 } else {
   await prisma.user.create({ data: { email: mgrEmail, password: mgrHash, name: "Order Manager", role: "ORDER_MANAGER" } });
-  console.log(`[seed] manager login → ${mgrEmail} / ${mgrPassRaw} ${process.env.SEED_MANAGER_PASS ? "(from SEED_MANAGER_PASS)" : "(default)"}`);
+  console.log(`[seed] manager account ready: ${mgrEmail}`);
 }
 
   // ---- Categories ----
@@ -293,7 +294,7 @@ if (mgrUser) {
   }
   function p_tee_img() { return "/uploads/seed/p-tee.jpg"; }
 
-  console.log("Seed complete ✔  Admin: trendings@gmail.com / trendings2026 (override via SEED_ADMIN_EMAIL / SEED_ADMIN_PASS)");
+  console.log("Seed complete ✔  Admin and manager accounts are ready; passwords were not logged.");
 }
 
 main().catch((e) => { console.error(e); process.exit(1); }).finally(() => prisma.$disconnect());

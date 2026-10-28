@@ -177,9 +177,9 @@ check("the rail owns the horizontal axis (touch-action: pan-y)",
   /touch-action:\s*pan-y/.test(ruleBody(".crs-track") + ruleBody(".rel-scroll")));
 check("the card link keeps taps instant (touch-action: manipulation)",
   rules.some((r) => r.selector.split(",").map((s) => s.trim()).includes("a") && /touch-action:\s*manipulation/.test(r.body)));
-check("product images use a thin segmented bar with the active segment filled",
-  /\.image-progress-segment\s*\{[^}]*height:\s*2px/.test(css) &&
-  /\.image-progress-segment\.is-active\s*\{[^}]*background:\s*var\(--text\)/.test(css) &&
+check("product cards use compact image dots with the active photo highlighted",
+  /\.pcard-progress \.carousel-dot\s*\{[^}]*width:\s*5px;[^}]*height:\s*5px/.test(css) &&
+  /\.pcard-progress \.carousel-dot\.is-active\s*\{[^}]*width:\s*7px;[^}]*height:\s*7px/.test(css) &&
   /\.pcard-progress\s*\{/.test(css));
 check("entrance animations on a touch screen never MOVE the card (fade only)",
   rules.some((r) => /\.reveal/.test(r.selector) && /transform:\s*none/.test(r.body) &&
@@ -203,7 +203,7 @@ const swipe = stripComments(read("components/use-swipe.ts"));
 const rail = stripComments(read("components/swipe-rail.ts"));
 const parts = stripComments(read("components/parts.tsx"));
 const cardMedia = stripComments(read("components/card-media.tsx"));
-const segmentedProgress = stripComments(read("components/segmented-progress.tsx"));
+const carouselDots = stripComments(read("components/carousel-dots.tsx"));
 const mobileGallery = stripComments(read("components/mobile-gallery.tsx"));
 const pdpClient = stripComments(read("app/products/[slug]/client.tsx"));
 
@@ -256,11 +256,11 @@ check("...and an unmeasured card still swipes (the fallback lives in the pure mo
   G.FALLBACK_WIDTH === 300 && G.slideAfter({ dx: -80, ms: 60, width: 0, index: 0, count: 3 }) === 1);
 check("the card progress bar follows the photo (the gallery index is reported up)",
   /onIndexChange=\{setI\}/.test(cardMedia) &&
-  /<SegmentedProgress count=\{pics\.length\} activeIndex=\{i\}/.test(cardMedia) &&
+  /<CarouselDots count=\{pics\.length\} activeIndex=\{i\}/.test(cardMedia) &&
   /onIdx\.current\?\.\(next\)/.test(gallery));
-check("the progress component creates one highlighted segment per image",
-  /Array\.from\(\{\s*length:\s*count\s*\}/.test(segmentedProgress) &&
-  /index === current/.test(segmentedProgress) && /is-active/.test(segmentedProgress));
+check("the carousel dots create one highlighted indicator per image",
+  /Array\.from\(\{\s*length:\s*count\s*\}/.test(carouselDots) &&
+  /index === current/.test(carouselDots) && /is-active/.test(carouselDots));
 check("mobile PDP swipe state and tapped segments use the same gallery index",
   /count=\{N\}/.test(mobileGallery) && /activeIndex=\{active\}/.test(mobileGallery) &&
   /onSelect=\{onIndexChange\}/.test(mobileGallery));

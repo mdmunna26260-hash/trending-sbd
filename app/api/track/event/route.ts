@@ -4,6 +4,7 @@ import { sendCapi } from "@/lib/capi";
 import { getSettings, envFallback } from "@/lib/settings";
 import { getClientIp } from "@/lib/ua";
 import { rateLimit } from "@/lib/auth";
+import { shouldForwardBrowserEventToCapi } from "@/lib/tracking-events";
 
 export const dynamic = "force-dynamic";
 // Receives browser events: logs them and forwards to Meta CAPI with the SAME event_id (dedup).
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
     const token = s.integrations?.metaAccessToken;
     const ua = req.headers.get("user-agent") || undefined;
     let capi: any = { configured: false };
-    if (pixel && token && ["ViewContent", "AddToCart", "InitiateCheckout", "AddPaymentInfo", "Purchase", "Search", "Lead"].includes(name)) {
+    if (pixel && token && shouldForwardBrowserEventToCapi(name)) {
       capi = await sendCapi({
         eventName: name, eventId: eventId || `srv_${Date.now().toString(36)}`,
         eventSourceUrl: url, userData: { clientIp: getClientIp(req), userAgent: ua, fbp, fbc, phone: phone || undefined, externalId: phone || undefined },
