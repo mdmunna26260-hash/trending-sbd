@@ -4,20 +4,41 @@
    Tolerates cache-buster query strings (?v=…) on both URL kinds. */
 const MEDIA_RE = /^(\/api\/media\/([a-z0-9]+))(\?.*)?$/i;
 
+/* The ladder that actually exists on disk / can actually be rendered:
+   seed files are pre-generated at 200·300·400·600·800·1000·1200·2000 and the /api/media
+   variant route only builds VARIANT_WIDTHS (200…1200).
+
+   WHY the snap matters: call sites used to pass whatever width they liked — the checkout
+   thumbnail asked for 160, a category tile for 240 — and `imgSrc()` happily produced
+   `/uploads/seed/p-shirt-160.webp`, which does not exist. The browser got a 404 and painted
+   the broken-image icon in the cart line (seen 2026-10-29). Any width is now rounded UP to the
+   next real rung, so a hand-written width can never point at a missing file again. */
+const LADDER = [200, 300, 400, 600, 800, 1000, 1200] as const;
+
+export function snapWidth(w: number): number {
+  const n = Number(w);
+  if (!Number.isFinite(n) || n <= 0) return LADDER[0];
+  return LADDER.find((x) => x >= n) ?? LADDER[LADDER.length - 1];
+}
+
 export function imgSrc(url: string | undefined | null, w: number): string {
   if (!url) return "";
   const m = url.match(MEDIA_RE);
-  if (m) return `/api/media/${m[2]}/w${w}${m[3] || ""}`;
-  if (/\/uploads\/seed\/[^?]*\.jpg/i.test(url)) return url.replace(/\.jpg(\?.*)?$/i, `-${w}.webp$1`);
+  if (m) return `/api/media/${m[2]}/w${snapWidth(w)}${m[3] || ""}`;
+  if (/\/uploads\/seed\/[^?]*\.jpg/i.test(url)) return url.replace(/\.jpg(\?.*)?$/i, `-${snapWidth(w)}.webp$1`);
   return url;
 }
 export function imgSrcSet(url: string | undefined | null, ws: number[]): string | undefined {
   if (!url) return undefined;
+  // snap first, then dedupe: [120, 200] used to announce two candidates that were the same
+  // file (or one that did not exist) and a wrong "w" descriptor is worse than no srcset
+  const snapped = Array.from(new Set(ws.map(snapWidth))).sort((a, b) => a - b);
+  if (!snapped.length) return undefined;
   const m = url.match(MEDIA_RE);
-  if (m) return ws.map((w) => `/api/media/${m[2]}/w${w} ${w}w`).join(", ");
+  if (m) return snapped.map((w) => `/api/media/${m[2]}/w${w} ${w}w`).join(", ");
   if (/\/uploads\/seed\/[^?]*\.jpg/i.test(url)) {
     // .jpg(?query)? → -{w}.webp(?query) — the buster rides along on every candidate
-    return ws.map((w) => `${url.replace(/\.jpg(\?.*)?$/i, `-${w}.webp$1`)} ${w}w`).join(", ");
+    return snapped.map((w) => `${url.replace(/\.jpg(\?.*)?$/i, `-${w}.webp$1`)} ${w}w`).join(", ");
   }
   return undefined;
 }

@@ -5938,6 +5938,15 @@ body { line-height: 1.6; }
 .co-textarea {
   min-height: 112px;
   resize: vertical;
+  line-height: 1.5;
+}
+/* Address: three visible lines, room to grow, and a taller tap/typing target on phones. */
+.co-address {
+  min-height: 116px;
+  resize: vertical;
+}
+@media (max-width: 480px) {
+  .co-address { min-height: 104px; padding: 12px 14px; }
 }
 .co-submit {
   width: 100%;

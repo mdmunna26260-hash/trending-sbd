@@ -353,15 +353,19 @@ export default function CheckoutPage() {
           </div>
           <div className="field">
             <label htmlFor="co-address" className="co-label">Address<span className="co-req">*</span></label>
-            <input
+            {/* A BD delivery address is never one line (house, road, area, thana, district) and the
+                old single-line input hid everything past the first few words. A textarea of the
+                same styling gives three lines up front and still grows if the shopper needs more. */}
+            <textarea
               id="co-address"
               value={form.address}
               onChange={(e) => set("address", e.target.value)}
-              placeholder="House, road, area..."
+              placeholder="House / flat, road, area, thana, district"
               autoComplete="street-address"
               required
+              rows={3}
               aria-invalid={Boolean(errors.address) || undefined}
-              className="co-input"
+              className="co-input co-textarea co-address"
             />
             {errors.address && <div className="err">{errors.address}</div>}
           </div>
@@ -393,8 +397,8 @@ export default function CheckoutPage() {
           {lines.map((l) => (
             <div className="co-item" key={l.key}>
               <img
-                src={imgSrc(l.image, 160) || l.image}
-                srcSet={imgSrcSet(l.image, [120, 200])}
+                src={imgSrc(l.image, 200) || l.image}
+                srcSet={imgSrcSet(l.image, [200, 300])}
                 sizes="72px"
                 alt=""
                 width={72}
