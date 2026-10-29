@@ -779,6 +779,19 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .bar-chart-wrap { padding-bottom: 26px; }
 
 /* ---------- Responsive ---------- */
+
+/* Tablet / small-laptop header (901–1120px). The ☰ menu only exists below 901px, so between
+   901 and ~980px the full rail (wordmark + six links at 28px gaps + three icons) did not fit
+   in the container: the row overflowed and `html, body { overflow-x: clip }` quietly cut the
+   last links off. Tighten the rail rather than hide it — nothing here changes at ≥1121px. */
+@media (min-width: 901px) and (max-width: 1120px) {
+  .header-inner { gap: 14px; }
+  .logo { font-size: 23px; }
+  .nav { gap: 16px; }
+  .nav a { font-size: 11px; letter-spacing: .1em; }
+  .header-actions { gap: 12px; }
+}
+
 @media (min-width: 992px) and (max-width: 1199px) {
   .grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
