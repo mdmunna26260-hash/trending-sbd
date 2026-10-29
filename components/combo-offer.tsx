@@ -24,7 +24,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useCart, toast, type CartLine } from "@/components/store";
-import { imgSrc } from "@/components/parts";
+import { imgSrc, imgSrcSet } from "@/components/parts";
 import { evaluateCart, giftLinesToDrop, toComboView } from "@/lib/promotions/service";
 import type { EnginePromotion, GiftSelectionMap } from "@/lib/promotions/types";
 import { giftLabelText } from "@/lib/promotions/engine";
@@ -167,6 +167,33 @@ function fallbackView(engine: EnginePromotion, lines: CartLine[]): ComboView {
    choice, sees what it costs them (৳0) and confirms — one clear decision on one
    screen instead of a 20-card grid inside the cart. */
 
+/* Gift thumbnails.
+
+   Two things went wrong here on the live site (2026-10-29, the "choose your free baggy denim"
+   dialog): every tile showed the browser's broken-image icon because the <img> asked for a
+   variant that does not exist, and when a photo went missing there was no fallback at all —
+   the `c.image ?` check only covers "no URL", not "URL that 404s".
+
+   imgSrc() now snaps every requested width to a real rung (240 -> 300) and this component
+   swaps to the neutral plate on error, so a tile is never a torn-image glyph. Widths are also
+   offered as a srcset: a gift tile is ~120px wide even on a phone, so 200/300 is plenty. */
+function GiftImage({ url, className, sizes = "(max-width: 640px) 45vw, 160px" }: { url: string; className?: string; sizes?: string }) {
+  const [dead, setDead] = useState(false);
+  if (!url || dead) return <span className="gift-card-noimg" aria-hidden />;
+  return (
+    <img
+      className={className}
+      src={imgSrc(url, 200) || url}
+      srcSet={imgSrcSet(url, [200, 300, 400])}
+      sizes={sizes}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onError={() => setDead(true)}
+    />
+  );
+}
+
 function GiftPicker({
   promotionId, slot, onClose, onConfirm,
 }: {
@@ -238,9 +265,7 @@ function GiftPicker({
                   onClick={() => setStaged(c)}
                 >
                   <span className="gift-card-media">
-                    {c.image
-                      ? <img src={imgSrc(c.image, 240) || c.image} alt="" loading="lazy" />
-                      : <span className="gift-card-noimg" aria-hidden />}
+                    <GiftImage url={c.image || ""} />
                     <span className="gift-card-free">FREE</span>
                     {on && <span className="gift-card-check" aria-hidden>✓</span>}
                   </span>
@@ -415,7 +440,7 @@ export function ComboOffer({ compact = false }: { compact?: boolean }) {
     return (
       <div className="gift-held" key={slot.selectionKey}>
         <span className="gift-held-media">
-          {cand?.image ? <img src={imgSrc(cand.image, 200) || cand.image} alt="" loading="lazy" /> : <span aria-hidden />}
+          <GiftImage url={cand?.image || ""} className="gift-held-img" sizes="64px" />
         </span>
         <span className="gift-held-copy">
           <span className="gift-held-tag">Free gift</span>
