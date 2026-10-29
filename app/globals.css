@@ -416,7 +416,8 @@ button.carousel-dot:focus-visible::after {
 .qty span { width: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
 .stock-note { font-size: 12.5px; color: var(--ok); }
 .stock-note.low { color: var(--danger); }
-.pdp-meta { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; display: grid; gap: 10px; font-size: 13px; color: var(--muted); }
+/* The block under the CTAs now only carries the SKU, so it sits closer to the buttons. */
+.pdp-meta { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; display: grid; gap: 10px; font-size: 13px; color: var(--muted); }
 .pdp-meta div { display: flex; gap: 10px; align-items: center; }
 .pdp-meta svg { color: var(--accent); flex: none; }
 .sizechart-link { background: none; border: 1px solid var(--text); border-radius: var(--radius); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text); padding: 8px 16px; margin-left: 6px; cursor: pointer; transition: background .2s ease, color .2s ease; }

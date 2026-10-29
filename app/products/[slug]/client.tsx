@@ -497,12 +497,14 @@ export default function ProductPageClient({ product, sizeChartHtml, sizeChartIma
             </button>
           </div>
 
-          <div className="pdp-meta">
-            <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Cash on Delivery available all over Bangladesh</div>
-            <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Inside Dhaka 1–2 days · Outside Dhaka 2–4 days</div>
-            <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-7.6 4.2M3 3v5h5"/></svg>7-day easy return &amp; exchange</div>
-            {product.sku && <div style={{ fontSize: 12 }}>SKU: {product.sku}</div>}
-          </div>
+          {/* Delivery / COD / return promises used to be repeated here, directly under the CTAs.
+              They already live in the Delivery and Return & care rows below, so the block above the
+              fold now only carries the SKU. */}
+          {product.sku && (
+            <div className="pdp-meta">
+              <div style={{ fontSize: 12 }}>SKU: {product.sku}</div>
+            </div>
+          )}
         </div>
       </div>
 
