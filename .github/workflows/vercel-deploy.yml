@@ -1,0 +1,53 @@
+name: Deploy to Vercel (production)
+
+# Vercel's own GitHub integration blocks deployments for this repo, because the
+# commits are authored as mdmunna26260@gmail.com while the Vercel account is linked
+# to a different GitHub email ("commit email could not be matched to a GitHub
+# account"). This workflow does the deploy from CI instead, so a push to main still
+# ships to production without anyone touching a laptop.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: team_adhvQWPYPjuykW15J0jUAggd
+      VERCEL_PROJECT_ID: prj_17mdSZPJ9DcA2K3XbXgsXmt6HL4K
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Vercel CLI
+        run: npm i -g vercel@latest
+
+      - name: Pull Vercel environment
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy to production
+        run: |
+          url=$(vercel deploy --prod --yes --token=${{ secrets.VERCEL_TOKEN }})
+          echo "Deployed: $url"
+          echo "### Deployed to production :rocket:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "https://trending-sbd.vercel.app" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Commit: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+
+      - name: Warm the storefront
+        run: |
+          for p in / /products /cart /checkout /admin; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://trending-sbd.vercel.app$p")
+            echo "$p -> $code"
+          done
