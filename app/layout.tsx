@@ -54,7 +54,11 @@ export async function generateMetadata(): Promise<Metadata> {
         url: (process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com").replace(/\/$/, "") + "/",
         title: clean(s.seo?.metaTitle) || s.store?.name,
         description: clean(s.seo?.metaDescription) || clean(s.store?.tagline) || "",
-        images: s.homepage?.heroImage ? [ogImage(s.homepage.heroImage)] : [],
+        // the admin uploads hero slides as heroImages[]; heroImage is the legacy single field
+        images: (() => {
+          const first = Array.isArray(s.homepage?.heroImages) ? s.homepage.heroImages[0] : s.homepage?.heroImage;
+          return first ? [ogImage(first)] : [];
+        })(),
       },
     };
   } catch { return { title: "Store" }; }

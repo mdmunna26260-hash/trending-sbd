@@ -393,9 +393,11 @@ export default function SettingsClient({ groups, user, userCount, hasCourier, co
             </div>
             <div className="af"><label>Container width (px)</label><input type="number" value={g.theme?.containerWidth ?? 1280} onChange={(e) => setG({ ...g, theme: { ...g.theme, containerWidth: Number(e.target.value) } })} /></div>
 
+            <F k="heroEyebrow" label="Hero eyebrow (small line above the headline)" group="homepage" />
             <div className="af full"><label>Hero headline (supports line breaks)</label><textarea style={{ minHeight: 60 }} value={g.homepage?.heroTitle || ""} onChange={(e) => setG({ ...g, homepage: { ...g.homepage, heroTitle: e.target.value } })} /></div>
             <div className="af full"><label>Hero subtitle</label><input value={g.homepage?.heroSubtitle || ""} onChange={(e) => setG({ ...g, homepage: { ...g.homepage, heroSubtitle: e.target.value } })} /></div>
-            <F k="heroCta" label="Hero button text" group="homepage" />
+            <F k="heroCta" label="Hero button text (Shop All)" group="homepage" />
+            <F k="heroOfferCta" label="Hero second button text (View Offer)" group="homepage" />
             <HeroImagesField />
             <F k="promoTitle" label="Promo banner title" group="homepage" />
             <F k="promoText" label="Promo banner text" group="homepage" />
@@ -413,9 +415,11 @@ export default function SettingsClient({ groups, user, userCount, hasCourier, co
           <div className="acard" style={{ marginTop: 16 }}>
             <div className="acard-h"><h3>Hero Banner</h3></div>
             <div className="acard-b form-grid">
-              <div className="af full"><label>Hero headline</label><textarea style={{ minHeight: 50 }} value={g.homepage?.heroTitle || ""} onChange={(e) => setG({ ...g, homepage: { ...g.homepage, heroTitle: e.target.value } })} /></div>
+              <F k="heroEyebrow" label="Eyebrow line (default: The Collection)" group="homepage" />
+              <div className="af full"><label>Hero headline (Enter = new line)</label><textarea style={{ minHeight: 50 }} value={g.homepage?.heroTitle || ""} onChange={(e) => setG({ ...g, homepage: { ...g.homepage, heroTitle: e.target.value } })} /></div>
               <div className="af full"><label>Hero subtitle</label><input value={g.homepage?.heroSubtitle || ""} onChange={(e) => setG({ ...g, homepage: { ...g.homepage, heroSubtitle: e.target.value } })} /></div>
-              <F k="heroCta" label="Hero button text" group="homepage" />
+              <F k="heroCta" label="Shop All button text" group="homepage" />
+              <F k="heroOfferCta" label="View Offer button text" group="homepage" />
               <HeroImagesField />
               <div className="full">{saveBtn("homepage")}</div>
             </div>

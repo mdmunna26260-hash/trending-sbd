@@ -145,7 +145,7 @@ async function HomeContent() {
 
 
   const sections: Record<string, React.ReactNode> = {
-    hero: <HeroBanner key="hero" images={Array.isArray(hp.heroImages) ? hp.heroImages : (hp.heroImage ? [hp.heroImage] : [])} title={hp.heroTitle} subtitle={hp.heroSubtitle} shopHref={hp.heroShopHref || "/products"} offerHref={hp.heroOfferHref || "/collections/best-sellers"} />,
+    hero: <HeroBanner key="hero" images={Array.isArray(hp.heroImages) ? hp.heroImages : (hp.heroImage ? [hp.heroImage] : [])} eyebrow={hp.heroEyebrow} title={hp.heroTitle} subtitle={hp.heroSubtitle} ctaLabel={hp.heroCta} offerLabel={hp.heroOfferCta} shopHref={hp.heroShopHref || "/products"} offerHref={hp.heroOfferHref || "/collections/best-sellers"} />,
     values: (
       <div className="ed-ticker" key="values" role="marquee" aria-hidden="true">
         <div className="ed-ticker-track">

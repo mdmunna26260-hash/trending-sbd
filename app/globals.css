@@ -5979,7 +5979,9 @@ body { line-height: 1.6; }
 .lux-hero-copy { grid-area: banner; position: relative; z-index: 2; display: flex; flex-direction: column; max-width: min(650px, 62%); height: auto; min-height: 0; max-height: none; padding: 48px clamp(24px, 6vw, 96px); justify-content: center; align-items: flex-start; }
 .lux-hero-sub { color: #f5f2e8; border-top-color: rgba(255,255,255,.4); }
 .lux-hero-media .hero-slide-dots { z-index: 3; }
-.lux-hero h1 { max-width: 100%; text-wrap: balance; overflow-wrap: anywhere; }
+/* Admin headline textarea says "supports line breaks" — honour them instead of collapsing every
+   newline into a space (balance is off for pre-line, the admin breaks are the layout). */
+.lux-hero h1 { max-width: 100%; overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; }
 
 /* Phones/tablets: identical composition (copy over the banner), just set smaller so the whole
    banner stays visible and the CTAs stay inside it. */

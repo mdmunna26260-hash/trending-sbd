@@ -3,8 +3,29 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-type Props = { images: string[]; title?: string; subtitle?: string; shopHref?: string; offerHref?: string };
-export default function HeroBanner({ images, title, subtitle, shopHref = "/products", offerHref = "/collections/best-sellers" }: Props) {
+type Props = {
+  images: string[];
+  /** Settings → Homepage. Every piece of hero copy is admin-editable; each falls back to the
+   *  designed default when the field is left empty. */
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+  ctaLabel?: string;
+  offerLabel?: string;
+  shopHref?: string;
+  offerHref?: string;
+};
+
+export default function HeroBanner({
+  images,
+  eyebrow,
+  title,
+  subtitle,
+  ctaLabel,
+  offerLabel,
+  shopHref = "/products",
+  offerHref = "/collections/best-sellers",
+}: Props) {
   const slides = images.length ? images : ["/uploads/seed/lux-hero.jpg"];
   const [active, setActive] = useState(0);
   useEffect(() => {
@@ -25,12 +46,13 @@ export default function HeroBanner({ images, title, subtitle, shopHref = "/produ
         {slides.length > 1 && <div className="hero-slide-dots">{slides.map((_, i) => <button key={i} aria-label={`Show slide ${i + 1}`} aria-current={i === active} onClick={() => setActive(i)} />)}</div>}
       </div>
       <div className="lux-hero-copy">
-        <div className="lux-hero-eyebrow">The Collection</div>
-        <h1>{title || <><span>NEW</span><span className="gold">ARRIVALS</span></>}</h1>
-        <div className="lux-hero-sub">{subtitle || "Discover the Pre-Fall Season — refined silhouettes, breathable fabrics, crafted for Dhaka."}</div>
+        <div className="lux-hero-eyebrow">{eyebrow?.trim() || "The Collection"}</div>
+        {/* Newlines from the admin textarea are honoured (.lux-hero h1 is white-space: pre-line) */}
+        <h1>{title?.trim() || <><span>NEW</span><span className="gold">ARRIVALS</span></>}</h1>
+        <div className="lux-hero-sub">{subtitle?.trim() || "Discover the Pre-Fall Season — refined silhouettes, breathable fabrics, crafted for Dhaka."}</div>
         <div className="lux-hero-actions">
-          <Link className="lux-hero-btn" href={shopHref}>Shop All</Link>
-          <Link className="lux-hero-btn lux-hero-btn-outline" href={offerHref}>View Offer</Link>
+          <Link className="lux-hero-btn" href={shopHref}>{ctaLabel?.trim() || "Shop All"}</Link>
+          <Link className="lux-hero-btn lux-hero-btn-outline" href={offerHref}>{offerLabel?.trim() || "View Offer"}</Link>
         </div>
       </div>
     </div>

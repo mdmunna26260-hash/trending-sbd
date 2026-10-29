@@ -55,6 +55,18 @@ const SETTINGS_DATA: Record<string, any> = {
   maintenance: { enabled: false, message: "We'll be back soon." },
 };
 
+/* Settings written from the admin panel during a preview. The seeded map above is a constant,
+   so an upsert used to be a no-op and "Save Homepage Content" silently changed nothing — which
+   made it impossible to check an edited hero headline/image without deploying. Writes land here
+   for the lifetime of the dev process (the real database is used everywhere else). */
+/* On globalThis on purpose: Next dev gives every route/page its own module instance, so a plain
+   module-level object here would be a different map in the settings API than in the page render. */
+const SETTINGS_OVERRIDES: Record<string, any> =
+  ((globalThis as any).__mockSettingsOverrides ||= {});
+function settingsValue(key: string): any {
+  return Object.prototype.hasOwnProperty.call(SETTINGS_OVERRIDES, key) ? SETTINGS_OVERRIDES[key] : SETTINGS_DATA[key];
+}
+
 const CATEGORIES = [
   { id: 1, name: "Shirts", slug: "shirts", description: "Crisp everyday shirting in premium fabrics.", image: null, sizeChart: null },
   { id: 2, name: "Outerwear", slug: "outerwear", description: "Coats and jackets built to last.", image: null, sizeChart: null },
@@ -115,7 +127,8 @@ function createModel(name: string) {
   const base: any = {
     findMany: async (args?: any) => {
       if (name === "setting") {
-        return Object.entries(SETTINGS_DATA).map(([k, v]) => ({ key: k, value: JSON.stringify(v) }));
+        const keys = new Set([...Object.keys(SETTINGS_DATA), ...Object.keys(SETTINGS_OVERRIDES)]);
+        return Array.from(keys).map((k) => ({ key: k, value: JSON.stringify(settingsValue(k)) }));
       }
       if (name === "category") return CATEGORIES;
       if (name === "collection") return COLLECTIONS;
@@ -140,7 +153,7 @@ function createModel(name: string) {
     findUnique: async (args?: any) => {
       if (name === "setting") {
         const k = args.where.key;
-        const v = SETTINGS_DATA[k];
+        const v = settingsValue(k);
         return v ? { key: k, value: JSON.stringify(v) } : null;
       }
       if (name === "category") return CATEGORIES.find(c => c.slug === args.where.slug || c.id === args.where.id) || null;
@@ -185,6 +198,10 @@ function createModel(name: string) {
       }
       if (name === "user") {
         await initUsers();
+        // by id as well: session verification (lib/auth.ts verifySessionToken) looks the
+        // signed user up by id, and without this branch every authenticated admin request
+        // in the preview answered 401 even though login itself succeeded.
+        if (args.where?.id !== undefined) return mockUsers.find(u => u.id === args.where.id) || null;
         const email = args.where.email;
         return mockUsers.find(u => u.email.toLowerCase() === String(email).toLowerCase()) || null;
       }
@@ -221,6 +238,11 @@ function createModel(name: string) {
       return { id: args.where.id || 1, ...args.data, updatedAt: new Date() };
     },
     upsert: async (args: any) => {
+      if (name === "setting" && args.where?.key) {
+        const raw = args.update?.value ?? args.create?.value;
+        try { SETTINGS_OVERRIDES[args.where.key] = typeof raw === "string" ? JSON.parse(raw) : raw; } catch { SETTINGS_OVERRIDES[args.where.key] = raw; }
+        return { key: args.where.key, value: typeof raw === "string" ? raw : JSON.stringify(raw) };
+      }
       const existing = await base.findUnique({ where: args.where });
       if (existing) return { ...existing, ...args.update };
       return { id: Date.now(), ...args.create };
