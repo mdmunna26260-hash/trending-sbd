@@ -416,7 +416,8 @@ button.carousel-dot:focus-visible::after {
 .qty span { width: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
 .stock-note { font-size: 12.5px; color: var(--ok); }
 .stock-note.low { color: var(--danger); }
-.pdp-meta { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 20px; display: grid; gap: 10px; font-size: 13px; color: var(--muted); }
+/* The block under the CTAs now only carries the SKU, so it sits closer to the buttons. */
+.pdp-meta { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; display: grid; gap: 10px; font-size: 13px; color: var(--muted); }
 .pdp-meta div { display: flex; gap: 10px; align-items: center; }
 .pdp-meta svg { color: var(--accent); flex: none; }
 .sizechart-link { background: none; border: 1px solid var(--text); border-radius: var(--radius); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text); padding: 8px 16px; margin-left: 6px; cursor: pointer; transition: background .2s ease, color .2s ease; }
@@ -778,6 +779,19 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .bar-chart-wrap { padding-bottom: 26px; }
 
 /* ---------- Responsive ---------- */
+
+/* Tablet / small-laptop header (901–1120px). The ☰ menu only exists below 901px, so between
+   901 and ~980px the full rail (wordmark + six links at 28px gaps + three icons) did not fit
+   in the container: the row overflowed and `html, body { overflow-x: clip }` quietly cut the
+   last links off. Tighten the rail rather than hide it — nothing here changes at ≥1121px. */
+@media (min-width: 901px) and (max-width: 1120px) {
+  .header-inner { gap: 14px; }
+  .logo { font-size: 23px; }
+  .nav { gap: 16px; }
+  .nav a { font-size: 11px; letter-spacing: .1em; }
+  .header-actions { gap: 12px; }
+}
+
 @media (min-width: 992px) and (max-width: 1199px) {
   .grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -963,7 +977,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 
 /* ---------- #4 footer: compact horizontal on mobile ---------- */
 @media (max-width: 640px) {
-  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; padding: 34px 0 22px; }
+  .footer { background: var(--bg); border-top: 1px solid var(--line); padding: 34px 0 22px; }
   .footer-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 0 10px; margin-bottom: 26px; }
   .footer-grid > div:first-child { grid-column: 1 / -1; margin-bottom: 20px; text-align: center; }
   .footer-grid > div:first-child .about { margin: 8px auto 0; max-width: 320px; }
@@ -1613,6 +1627,20 @@ a, button, [role="button"], label, summary, input, select, textarea,
 html, body { overflow-x: clip; }
 /* (scrollbar styling for the page itself lives in §Global polish below — deliberately NOT hidden here.) */
 
+/* ---------- Skip link (keyboard users only) ----------
+   Off-screen until it takes focus, then a small gold plate over the header. `:focus` (not
+   :focus-visible) on purpose: a skip link is only ever reached by keyboard, and older browsers
+   that do not support :focus-visible would otherwise never show it. */
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 200;
+  transform: translateY(-160%); transition: transform .18s ease;
+  background: var(--accent); color: #0a0a0a;
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700;
+  padding: 10px 16px; border-radius: 2px; text-decoration: none;
+}
+.skip-link:focus { transform: none; outline: 2px solid #f5f2e8; outline-offset: 2px; }
+#main-content:focus { outline: none; }
+
 /* ---------- Header: hide on scroll down, reveal on scroll up ---------- */
 .header { transition: transform 220ms ease; }
 .header.hid { transform: translateY(-110%); }
@@ -1663,7 +1691,7 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px); }
   .section-head2 { margin-bottom: 26px; }
 
   /* footer: compact */
-  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; padding: 48px 0 24px; }
+  .footer { background: var(--bg); border-top: 1px solid var(--line); padding: 48px 0 24px; }
 
   /* hero: slight overlay lift */
   .hero-overlay { background: linear-gradient(90deg, rgba(250,249,247,.90) 0%, rgba(250,249,247,.50) 40%, transparent 70%); }
@@ -2544,7 +2572,7 @@ html.theme-transition *::after {
 
 /* Footer mobile polish */
 @media (max-width: 640px) {
-  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; padding: 32px 0 24px; }
+  .footer { background: var(--bg); border-top: 1px solid var(--line); padding: 32px 0 24px; }
   .footer-grid { gap: 24px; }
   .footer h4 { font-size: 11px; margin-bottom: 10px; }
   .footer a { font-size: 13px; padding: 3px 0; }
@@ -3081,7 +3109,7 @@ html.theme-transition *::after {
    `.reveal`, which starts at opacity:0 and depends on JS to reveal it. */
 @supports (animation-timeline: view()) {
   .sdr,
-  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18;
+  .footer {
     animation: sdrIn linear both;
     animation-timeline: view();
     /* start as it enters, settled well before it is centred on screen — a footer that is still
@@ -3111,7 +3139,7 @@ html.theme-transition *::after {
 body:has(.admin-body) .scroll-progress { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sdr, .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; animation: none !important; }
+  .sdr, .footer { animation: none !important; }
 }
 
 /* ---------- K. Policy page (/returns) ----------
@@ -5589,7 +5617,7 @@ body { line-height: 1.6; }
 .lux-hero h1 span { display: block; }
 .lux-hero h1 .gold { color: #c9a86a; font-style: italic; font-weight: 300; }
 .lux-hero-sub { font-family: var(--font-body); font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #c9a86a; margin-bottom: 28px; border-top: 1px solid rgba(201,168,106,.3); padding-top: 16px; max-width: 420px; }
-.lux-hero-btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #c9a86a; color: #c9a86a; background: transparent; padding: 12px 28px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 600; transition: background .2s, color .2s; width: fit-content; }
+.lux-hero-btn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid #c9a86a; color: #c9a86a; background: transparent; padding: 17px 40px; min-height: 54px; font-size: 12.5px; letter-spacing: .2em; text-transform: uppercase; font-weight: 600; transition: background .2s, color .2s; width: fit-content; }
 .lux-hero-btn:hover { background: #c9a86a; color: #0a0a0a; }
 .lux-hero-media { position: relative; background: #111; overflow: hidden; }
 .lux-hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
@@ -5910,6 +5938,15 @@ body { line-height: 1.6; }
 .co-textarea {
   min-height: 112px;
   resize: vertical;
+  line-height: 1.5;
+}
+/* Address: three visible lines, room to grow, and a taller tap/typing target on phones. */
+.co-address {
+  min-height: 116px;
+  resize: vertical;
+}
+@media (max-width: 480px) {
+  .co-address { min-height: 104px; padding: 12px 14px; }
 }
 .co-submit {
   width: 100%;
@@ -5963,48 +6000,54 @@ body { line-height: 1.6; }
 .lux-hero-media .hero-slide-dots button { width: 8px; height: 8px; border: 1px solid white; border-radius: 50%; background: transparent; padding: 0; cursor: pointer; }
 .lux-hero-media .hero-slide-dots button[aria-current="true"] { background: white; }
 
-/* Full-bleed homepage hero: image fills the banner, copy and CTAs sit over it. */
-.lux-hero-inner { display: block; position: relative; width: 100%; max-width: none; min-height: min(88vh, 920px); }
-.lux-hero-media { position: absolute; inset: 0; height: 100%; min-height: 0; }
-.lux-hero-media .hero-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; opacity: 0; transition: opacity .7s ease; }
+/* Homepage hero: full-bleed banner shown in full, at the photo's own aspect ratio, with the copy
+   sitting ON the photo at every screen size (phones included — same look as desktop). The
+   .hero-sizer image (a hidden copy of the first slide) is the element that gives the banner its
+   height, so nothing is cropped. Copy and media are stacked in the same grid cell, which means a
+   long admin headline can never be clipped: the banner grows by the few pixels it needs and the
+   photo covers the difference. */
+.lux-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "banner"; position: relative; width: 100%; max-width: none; min-height: 0; height: auto; }
+.lux-hero-media { grid-area: banner; position: relative; inset: auto; width: 100%; height: auto; min-height: 0; max-height: none; background: #0a0a0a; overflow: hidden; }
+.lux-hero-media .hero-sizer { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; opacity: 0; pointer-events: none; user-select: none; }
+.lux-hero-media .hero-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; opacity: 0; transition: opacity .7s ease; }
 .lux-hero-media .hero-slide.active { opacity: 1; }
-.lux-hero-media::after { z-index: 1; background: linear-gradient(90deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.40) 38%, rgba(0,0,0,.05) 78%), linear-gradient(0deg, rgba(0,0,0,.22), transparent 40%); }
-.lux-hero-copy { position: relative; z-index: 2; display: flex; min-height: min(88vh, 920px); max-width: 650px; padding: 72px clamp(24px, 8vw, 120px); justify-content: center; align-items: flex-start; }
+.lux-hero-media::after { z-index: 1; background: linear-gradient(90deg, rgba(0,0,0,.74) 0%, rgba(0,0,0,.42) 34%, rgba(0,0,0,.04) 72%), linear-gradient(0deg, rgba(0,0,0,.28), transparent 42%); }
+.lux-hero-copy { grid-area: banner; position: relative; z-index: 2; display: flex; flex-direction: column; max-width: min(650px, 62%); height: auto; min-height: 0; max-height: none; padding: 48px clamp(24px, 6vw, 96px); justify-content: center; align-items: flex-start; }
 .lux-hero-sub { color: #f5f2e8; border-top-color: rgba(255,255,255,.4); }
 .lux-hero-media .hero-slide-dots { z-index: 3; }
+/* Admin headline textarea says "supports line breaks" — honour them instead of collapsing every
+   newline into a space (balance is off for pre-line, the admin breaks are the layout). */
+.lux-hero h1 { max-width: 100%; overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; }
+
+/* Phones/tablets: identical composition (copy over the banner), just set smaller so the whole
+   banner stays visible and the CTAs stay inside it. */
 @media (max-width: 900px) {
-  .lux-hero-inner { min-height: calc(100svh - 64px); }
-  .lux-hero-copy { min-height: calc(100svh - 64px); padding: 36px 24px; justify-content: center; }
-  .lux-hero-media { height: 100%; min-height: 0; }
-  .lux-hero-media::after { background: linear-gradient(180deg, rgba(0,0,0,.22), rgba(0,0,0,.32)); }
-  .lux-hero-actions { gap: 10px; }
-  .lux-hero-btn { padding: 12px 18px; }
+  .lux-hero-copy { max-width: 100%; width: 100%; min-height: 0; padding: 16px 18px 18px; justify-content: center; }
+  .lux-hero-media::after { background: linear-gradient(90deg, rgba(0,0,0,.80) 0%, rgba(0,0,0,.46) 58%, rgba(0,0,0,.12) 100%); }
+  .lux-hero-eyebrow { font-size: 8.5px; letter-spacing: .22em; margin-bottom: 5px; }
+  .lux-hero h1 { font-size: clamp(21px, 6.6vw, 30px); line-height: 1.04; margin-bottom: 8px; max-width: 100%; }
+  .lux-hero-sub { max-width: 100%; font-size: 8px; letter-spacing: .1em; padding-top: 6px; margin-bottom: 10px; line-height: 1.5; }
+  .lux-hero-actions { gap: 8px; }
+  .lux-hero-btn { padding: 12px 20px; min-height: 44px; font-size: 10.5px; letter-spacing: .15em; }
+  .lux-hero-media .hero-slide-dots { bottom: 8px; }
 }
 
-/* Compact hero height: approximately 30% of the visible screen. */
-.lux-hero-inner { min-height: 30vh; height: 30vh; max-height: 420px; }
-.lux-hero-copy { min-height: 30vh; height: 30vh; max-height: 420px; padding-top: 24px; padding-bottom: 24px; }
-.lux-hero-eyebrow { margin-bottom: 8px; }
-.lux-hero h1 { font-size: clamp(30px, 4.2vw, 58px); margin-bottom: 9px; }
-.lux-hero-sub { font-size: 10px; padding-top: 8px; margin-bottom: 12px; }
-@media (max-width: 900px) {
-  .lux-hero-inner { min-height: 30svh; height: 30svh; max-height: 320px; }
-  .lux-hero-copy { min-height: 30svh; height: 30svh; max-height: 320px; padding: 18px 24px; }
-  .lux-hero h1 { font-size: clamp(27px, 7vw, 38px); }
-  .lux-hero-sub { max-width: 360px; font-size: 9px; letter-spacing: .14em; }
-}
-
-/* Keep longer admin-provided headlines balanced and within the mobile hero. */
-.lux-hero h1 { max-width: 100%; text-wrap: balance; overflow-wrap: anywhere; }
-@media (max-width: 900px) {
-  .lux-hero h1 { font-size: clamp(24px, 6.2vw, 34px); line-height: 1; max-width: 440px; }
-  .lux-hero-copy { padding-left: 20px; padding-right: 20px; }
+/* Small phones (<=380px): the 16:9 banner is only ~180px tall, so trim the copy a notch more to
+   keep every line (eyebrow, 2-line headline, subtitle, both CTAs) inside the photo. */
+@media (max-width: 380px) {
+  .lux-hero-copy { padding: 12px 14px 14px; }
+  .lux-hero h1 { font-size: clamp(19px, 6.4vw, 24px); }
+  .lux-hero-sub { font-size: 8px; letter-spacing: .08em; padding-top: 6px; margin-bottom: 9px; }
+  .lux-hero-actions { gap: 7px; }
+  .lux-hero-btn { padding: 10px 14px; min-height: 40px; font-size: 9.5px; letter-spacing: .12em; }
 }
 
 /* Remove the oversized blank gap after the homepage announcement/value ticker. */
 .ed-ticker + .lux-section { padding-top: 16px; }
 
-/* Shop All CTA: solid black button with strong label contrast. */
+/* Primary hero CTA (Shop All): solid black plate with a white label, so it reads as the one
+   filled button next to the gold-outlined View Offer. One rule only — the two earlier
+   definitions that fought over this selector are gone. */
 .lux-hero-actions .lux-hero-btn:first-child {
   background: #000;
   border-color: #000;
@@ -6015,19 +6058,6 @@ body { line-height: 1.6; }
   background: #242424;
   border-color: #242424;
   color: #fff;
-}
-
-/* Shop All keeps its original transparent background; only the label is black. */
-.lux-hero-actions .lux-hero-btn:first-child {
-  background: transparent;
-  border-color: #c9a86a;
-  color: #000;
-  font-weight: 800;
-}
-.lux-hero-actions .lux-hero-btn:first-child:hover {
-  background: #c9a86a;
-  border-color: #c9a86a;
-  color: #000;
 }
 
 /* Prevent the PDP quantity + add-to-cart row from overflowing narrow phone screens. */

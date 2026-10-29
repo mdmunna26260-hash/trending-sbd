@@ -54,7 +54,11 @@ export async function generateMetadata(): Promise<Metadata> {
         url: (process.env.NEXT_PUBLIC_SITE_URL || "https://trendingsbd.com").replace(/\/$/, "") + "/",
         title: clean(s.seo?.metaTitle) || s.store?.name,
         description: clean(s.seo?.metaDescription) || clean(s.store?.tagline) || "",
-        images: s.homepage?.heroImage ? [ogImage(s.homepage.heroImage)] : [],
+        // the admin uploads hero slides as heroImages[]; heroImage is the legacy single field
+        images: (() => {
+          const first = Array.isArray(s.homepage?.heroImages) ? s.homepage.heroImages[0] : s.homepage?.heroImage;
+          return first ? [ogImage(first)] : [];
+        })(),
       },
     };
   } catch { return { title: "Store" }; }
@@ -240,7 +244,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             show it (display:none until @supports matches). The admin panel has its own layout and
             is excluded by `body:has(.admin-body)`. */}
         <div className="scroll-progress" aria-hidden />
-        {children}
+        {/* Keyboard / screen-reader bypass (WCAG 2.4.1): the header rail is six links deep on
+            every page, so the first Tab now offers a jump straight to the content. The target is
+            a plain focusable wrapper, not <main>, because a handful of pages already render their
+            own <main> and a second landmark would be invalid. */}
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        <div id="main-content" tabIndex={-1}>{children}</div>
         </CartProvider>
         <PushRegister />
         <PushNudge />

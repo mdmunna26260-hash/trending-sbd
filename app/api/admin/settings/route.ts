@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { requirePerm } from "@/lib/admin-guard";
 import { getSettings, saveGroup, envFallback } from "@/lib/settings";
 import { logAudit } from "@/lib/auth";
@@ -39,6 +40,15 @@ export async function PUT(req: Request) {
   if (group === "checkout") delete merged.giftWrapFee;
   if (group === "integrations" && (value.metaTestEventCode === "" || value.metaTestEventCode === "-" || value.metaTestEventCode === null)) delete merged.metaTestEventCode;
   await saveGroup(group, merged);
+  /* The storefront pages are ISR-cached (home: revalidate 60). Tag invalidation only refreshes
+     the settings data, so an edited hero headline/image waited up to a minute to appear and
+     "Save" looked like it had done nothing. Re-render the pages these groups feed immediately. */
+  if (group === "homepage" || group === "homeSections" || group === "theme" || group === "store") {
+    try {
+      revalidatePath("/");
+      revalidatePath("/products");
+    } catch { /* called outside a request scope (tests) — the ISR window still covers it */ }
+  }
   await logAudit(g.user.email, "SETTINGS_UPDATED", group);
   return NextResponse.json({ ok: true });
 }

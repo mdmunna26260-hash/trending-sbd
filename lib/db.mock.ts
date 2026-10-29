@@ -55,6 +55,102 @@ const SETTINGS_DATA: Record<string, any> = {
   maintenance: { enabled: false, message: "We'll be back soon." },
 };
 
+/* Abandoned-checkout drafts for the preview. The checkout page autosaves the cart through
+   /api/checkout/start (POST) and the recovery flow reads it back, so without a store the preview
+   always answered "Could not save cart changes" — the mock's findUnique returned null and the
+   route 500'd. Global so the API route and the page see the same rows (dev gives each bundle
+   its own module instance). Insertion order is preserved for the admin list. */
+type Draft = Record<string, any>;
+const DRAFTS: Map<number, Draft> = ((globalThis as any).__mockDrafts ||= new Map());
+function draftById(id: number) { return DRAFTS.get(Number(id)) || null; }
+function draftSave(row: Draft) { DRAFTS.set(Number(row.id), row); return row; }
+function draftWhere(where: any, row: Draft): boolean {
+  if (!where) return true;
+  for (const [k, v] of Object.entries(where)) {
+    if (v && typeof v === "object") {
+      const f: any = v;
+      if (k === "id" && f.in) { if (!f.in.map(Number).includes(Number(row.id))) return false; continue; }
+      if (f.not !== undefined) { if (row[k] === f.not) return false; continue; }
+      if (f.gte !== undefined && !(row[k] >= f.gte)) return false;
+      if (f.lte !== undefined && !(row[k] <= f.lte)) return false;
+      if (f.gt !== undefined && !(row[k] > f.gt)) return false;
+      if (f.in && !f.in.includes(row[k])) return false;
+      continue;
+    }
+    if (row[k] !== v) return false;
+  }
+  return true;
+}
+function abandonedModel() {
+  return {
+    findUnique: async (args: any) => {
+      const w = args?.where || {};
+      if (w.id !== undefined) return draftById(w.id);
+      if (w.captureKeyHash) return [...DRAFTS.values()].find(r => r.captureKeyHash === w.captureKeyHash) || null;
+      return null;
+    },
+    findUniqueOrThrow: async (args: any) => {
+      const r = await abandonedModel().findUnique(args);
+      if (!r) throw new Error("abandonedCheckout not found");
+      return r;
+    },
+    findFirst: async (args: any) => [...DRAFTS.values()].find(r => draftWhere(args?.where, r)) || null,
+    findMany: async (args: any = {}) => {
+      let rows = [...DRAFTS.values()].filter(r => draftWhere(args.where, r));
+      if (args.orderBy?.id === "desc") rows = rows.reverse();
+      if (args.take) rows = rows.slice(0, args.take);
+      return rows;
+    },
+    upsert: async (args: any) => {
+      const w = args.where || {};
+      const existing = w.captureKeyHash
+        ? [...DRAFTS.values()].find(r => r.captureKeyHash === w.captureKeyHash)
+        : draftById(w.id);
+      if (existing) {
+        if (args.update && Object.keys(args.update).length) {
+          const next = { ...existing, ...args.update, updatedAt: new Date() };
+          return draftSave(next);
+        }
+        return existing;
+      }
+      const id = DRAFTS.size + 1;
+      return draftSave({
+        id, checkoutStatus: "OPEN", captureRevision: 0, convertedOrderId: null,
+        createdAt: new Date(), updatedAt: new Date(),
+        ...(args.create || {}),
+      });
+    },
+    update: async (args: any) => {
+      const row = args.where?.id !== undefined ? draftById(args.where.id) : null;
+      if (!row) throw new Error("abandonedCheckout not found");
+      return draftSave({ ...row, ...args.data, updatedAt: new Date() });
+    },
+    updateMany: async (args: any) => {
+      const rows = [...DRAFTS.values()].filter(r => draftWhere(args.where, r));
+      for (const r of rows) draftSave({ ...r, ...args.data, updatedAt: new Date() });
+      return { count: rows.length };
+    },
+    count: async (args: any = {}) => [...DRAFTS.values()].filter(r => draftWhere(args.where, r)).length,
+    deleteMany: async (args: any = {}) => {
+      let n = 0;
+      for (const [id, r] of [...DRAFTS.entries()]) if (draftWhere(args.where, r)) { DRAFTS.delete(id); n++; }
+      return { count: n };
+    },
+  };
+}
+
+/* Settings written from the admin panel during a preview. The seeded map above is a constant,
+   so an upsert used to be a no-op and "Save Homepage Content" silently changed nothing — which
+   made it impossible to check an edited hero headline/image without deploying. Writes land here
+   for the lifetime of the dev process (the real database is used everywhere else). */
+/* On globalThis on purpose: Next dev gives every route/page its own module instance, so a plain
+   module-level object here would be a different map in the settings API than in the page render. */
+const SETTINGS_OVERRIDES: Record<string, any> =
+  ((globalThis as any).__mockSettingsOverrides ||= {});
+function settingsValue(key: string): any {
+  return Object.prototype.hasOwnProperty.call(SETTINGS_OVERRIDES, key) ? SETTINGS_OVERRIDES[key] : SETTINGS_DATA[key];
+}
+
 const CATEGORIES = [
   { id: 1, name: "Shirts", slug: "shirts", description: "Crisp everyday shirting in premium fabrics.", image: null, sizeChart: null },
   { id: 2, name: "Outerwear", slug: "outerwear", description: "Coats and jackets built to last.", image: null, sizeChart: null },
@@ -102,12 +198,41 @@ async function initUsers() {
 }
 initUsers();
 
+/* Variants are stored in the seed without ids (they are positional), but the cart sends a
+   variantId and checkout resolves it against `product.variants[].id`. Both readers now use the
+   same derivation: product id * 100 + the variant's position in the seed. */
+function decorateProduct(p: any) {
+  return { ...p, variants: (p.variants || []).map((v: any, i: number) => ({ ...v, id: p.id * 100 + i, productId: p.id })) };
+}
+
 function filterProducts(where: any) {
-  if (!where) return PRODUCTS_BASE;
-  let out = [...PRODUCTS_BASE];
-  if (where.status) out = out.filter(p => p.status === where.status);
+  if (!where) return PRODUCTS_BASE.map(decorateProduct);
+  let out = PRODUCTS_BASE.map(decorateProduct);
+  // `{ status: "ACTIVE" }` may arrive as a plain value or as Prisma's `{ in: [...] }` filter
+  if (typeof where.status === "string") out = out.filter(p => p.status === where.status);
+  else if (Array.isArray(where.status?.in)) out = out.filter(p => where.status.in.includes(p.status));
   if (where.slug) out = out.filter(p => p.slug === where.slug);
-  if (where.id !== undefined) out = out.filter(p => p.id === where.id);
+  // checkout / cart / promotion engines all look products up by a list of ids:
+  // { id: { in: [1, 2, 3] } }. Without this branch the mock answered an empty list and the
+  // preview reported "A product in your cart is no longer available" for a full cart.
+  if (where.id !== undefined) {
+    if (typeof where.id === "object" && Array.isArray(where.id.in)) out = out.filter(p => where.id.in.includes(p.id));
+    else if (typeof where.id === "object" && Array.isArray(where.id.notIn)) out = out.filter(p => !where.id.notIn.includes(p.id));
+    else out = out.filter(p => p.id === where.id);
+  }
+  return out;
+}
+
+/* Variants for a list of products — cart pricing, checkout and the free-gift engine all ask for
+   `productVariant.findMany({ where: { productId: { in: [...] } } })`. The mock used to return []
+   for every variant query, so a preview checkout saw a cart with no sizes and no stock. */
+function filterVariants(where: any) {
+  const all = PRODUCTS_BASE.flatMap(p => decorateProduct(p).variants);
+  if (!where) return all;
+  let out = all;
+  if (typeof where.productId === "number") out = out.filter(v => v.productId === where.productId);
+  else if (Array.isArray(where.productId?.in)) out = out.filter(v => where.productId.in.includes(v.productId));
+  if (where.stock && typeof where.stock === "object" && typeof where.stock.gt === "number") out = out.filter(v => v.stock > where.stock.gt);
   return out;
 }
 
@@ -115,11 +240,13 @@ function createModel(name: string) {
   const base: any = {
     findMany: async (args?: any) => {
       if (name === "setting") {
-        return Object.entries(SETTINGS_DATA).map(([k, v]) => ({ key: k, value: JSON.stringify(v) }));
+        const keys = new Set([...Object.keys(SETTINGS_DATA), ...Object.keys(SETTINGS_OVERRIDES)]);
+        return Array.from(keys).map((k) => ({ key: k, value: JSON.stringify(settingsValue(k)) }));
       }
       if (name === "category") return CATEGORIES;
       if (name === "collection") return COLLECTIONS;
       if (name === "product") return filterProducts(args?.where);
+      if (name === "productVariant") return filterVariants(args?.where);
       if (name === "review") {
         let r = [...REVIEWS];
         if (args?.where?.status) r = r.filter(x => x.status === args.where.status);
@@ -140,7 +267,7 @@ function createModel(name: string) {
     findUnique: async (args?: any) => {
       if (name === "setting") {
         const k = args.where.key;
-        const v = SETTINGS_DATA[k];
+        const v = settingsValue(k);
         return v ? { key: k, value: JSON.stringify(v) } : null;
       }
       if (name === "category") return CATEGORIES.find(c => c.slug === args.where.slug || c.id === args.where.id) || null;
@@ -180,11 +307,16 @@ function createModel(name: string) {
         const p = PRODUCTS_BASE.find(x => x.slug === args.where.slug || x.id === args.where.id);
         if (!p) return null;
         // handle include
-        if (args.include) return { ...p, images: p.images, variants: p.variants, category: p.category, reviews: [] };
-        return p;
+        const d = decorateProduct(p);
+        if (args.include) return { ...d, images: d.images, category: d.category, reviews: [] };
+        return d;
       }
       if (name === "user") {
         await initUsers();
+        // by id as well: session verification (lib/auth.ts verifySessionToken) looks the
+        // signed user up by id, and without this branch every authenticated admin request
+        // in the preview answered 401 even though login itself succeeded.
+        if (args.where?.id !== undefined) return mockUsers.find(u => u.id === args.where.id) || null;
         const email = args.where.email;
         return mockUsers.find(u => u.email.toLowerCase() === String(email).toLowerCase()) || null;
       }
@@ -203,7 +335,9 @@ function createModel(name: string) {
       }
       if (name === "product") {
         const p = PRODUCTS_BASE.find(x => x.slug === args?.where?.slug || x.id === args?.where?.id);
-        return p ? { ...p, images: p.images, variants: p.variants, category: p.category } : null;
+        if (!p) return null;
+        const d = decorateProduct(p);
+        return { ...d, images: d.images, category: d.category };
       }
       if (name === "category") return CATEGORIES[0];
       if (name === "collection") return COLLECTIONS[0];
@@ -221,6 +355,11 @@ function createModel(name: string) {
       return { id: args.where.id || 1, ...args.data, updatedAt: new Date() };
     },
     upsert: async (args: any) => {
+      if (name === "setting" && args.where?.key) {
+        const raw = args.update?.value ?? args.create?.value;
+        try { SETTINGS_OVERRIDES[args.where.key] = typeof raw === "string" ? JSON.parse(raw) : raw; } catch { SETTINGS_OVERRIDES[args.where.key] = raw; }
+        return { key: args.where.key, value: typeof raw === "string" ? raw : JSON.stringify(raw) };
+      }
       const existing = await base.findUnique({ where: args.where });
       if (existing) return { ...existing, ...args.update };
       return { id: Date.now(), ...args.create };
@@ -276,7 +415,7 @@ export const mockDb: any = new Proxy(
     campaign: createModel("campaign"),
     auditLog: createModel("auditLog"),
     trackingEvent: createModel("trackingEvent"),
-    abandonedCheckout: createModel("abandonedCheckout"),
+    abandonedCheckout: abandonedModel(),
     notification: createModel("notification"),
     colorGroup: createModel("colorGroup"),
     inventoryMovement: createModel("inventoryMovement"),

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import PushOptIn from "@/components/push-optin";
 
-export const metadata = { title: "Order Confirmed" };
+/* Order confirmation: per-customer, must not be indexed (the URL carries the order code). */
+export const metadata = { title: "Order Confirmed", robots: { index: false, follow: false } };
 
 export default async function SuccessPage(
   props: { searchParams: Promise<{ code?: string; total?: string }> }
