@@ -18,7 +18,8 @@ export default function HeroBanner({ images, title, subtitle, shopHref = "/produ
         {/* In-flow copy of the first slide. It is the element that sets the banner's height, so the
             photo is shown at its own aspect ratio (whole banner visible) instead of being cropped
             into a fixed 30vh strip. Hidden from AT and non-interactive; the visible slides sit on
-            top of it, absolutely positioned at exactly the same box. */}
+            top of it, absolutely positioned at exactly the same box. The copy is stacked in that
+            same grid cell, so it overlays the photo on phones exactly like it does on desktop. */}
         <img className="hero-sizer" src={slides[0]} alt="" aria-hidden="true" decoding="async" fetchPriority="high" />
         {slides.map((src, i) => <img key={`${src}-${i}`} src={src} alt="New arrivals — luxury" className={i === active ? "hero-slide active" : "hero-slide"} aria-hidden={i !== active} loading={i === 0 ? "eager" : "lazy"} />)}
         {slides.length > 1 && <div className="hero-slide-dots">{slides.map((_, i) => <button key={i} aria-label={`Show slide ${i + 1}`} aria-current={i === active} onClick={() => setActive(i)} />)}</div>}
