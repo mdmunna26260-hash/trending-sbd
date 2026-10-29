@@ -964,7 +964,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 
 /* ---------- #4 footer: compact horizontal on mobile ---------- */
 @media (max-width: 640px) {
-  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; padding: 34px 0 22px; }
+  .footer { background: var(--bg); border-top: 1px solid var(--line); padding: 34px 0 22px; }
   .footer-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 0 10px; margin-bottom: 26px; }
   .footer-grid > div:first-child { grid-column: 1 / -1; margin-bottom: 20px; text-align: center; }
   .footer-grid > div:first-child .about { margin: 8px auto 0; max-width: 320px; }
@@ -1664,7 +1664,7 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px); }
   .section-head2 { margin-bottom: 26px; }
 
   /* footer: compact */
-  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; padding: 48px 0 24px; }
+  .footer { background: var(--bg); border-top: 1px solid var(--line); padding: 48px 0 24px; }
 
   /* hero: slight overlay lift */
   .hero-overlay { background: linear-gradient(90deg, rgba(250,249,247,.90) 0%, rgba(250,249,247,.50) 40%, transparent 70%); }
@@ -2545,7 +2545,7 @@ html.theme-transition *::after {
 
 /* Footer mobile polish */
 @media (max-width: 640px) {
-  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; padding: 32px 0 24px; }
+  .footer { background: var(--bg); border-top: 1px solid var(--line); padding: 32px 0 24px; }
   .footer-grid { gap: 24px; }
   .footer h4 { font-size: 11px; margin-bottom: 10px; }
   .footer a { font-size: 13px; padding: 3px 0; }
@@ -3082,7 +3082,7 @@ html.theme-transition *::after {
    `.reveal`, which starts at opacity:0 and depends on JS to reveal it. */
 @supports (animation-timeline: view()) {
   .sdr,
-  .footer { background: #0a0a0a; border-top: 1px solid #1e1b18;
+  .footer {
     animation: sdrIn linear both;
     animation-timeline: view();
     /* start as it enters, settled well before it is centred on screen — a footer that is still
@@ -3112,7 +3112,7 @@ html.theme-transition *::after {
 body:has(.admin-body) .scroll-progress { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sdr, .footer { background: #0a0a0a; border-top: 1px solid #1e1b18; animation: none !important; }
+  .sdr, .footer { animation: none !important; }
 }
 
 /* ---------- K. Policy page (/returns) ----------
