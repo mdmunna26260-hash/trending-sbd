@@ -6007,7 +6007,9 @@ body { line-height: 1.6; }
 /* Remove the oversized blank gap after the homepage announcement/value ticker. */
 .ed-ticker + .lux-section { padding-top: 16px; }
 
-/* Shop All CTA: solid black button with strong label contrast. */
+/* Primary hero CTA (Shop All): solid black plate with a white label, so it reads as the one
+   filled button next to the gold-outlined View Offer. One rule only — the two earlier
+   definitions that fought over this selector are gone. */
 .lux-hero-actions .lux-hero-btn:first-child {
   background: #000;
   border-color: #000;
@@ -6018,21 +6020,6 @@ body { line-height: 1.6; }
   background: #242424;
   border-color: #242424;
   color: #fff;
-}
-
-/* Shop All keeps its transparent background, but the label has to stay readable: the CTA sits on
-   the hero photo behind a dark scrim, so a black label was invisible. Gold label on the gold
-   outline matches .lux-hero-btn and flips to black on hover. */
-.lux-hero-actions .lux-hero-btn:first-child {
-  background: transparent;
-  border-color: #c9a86a;
-  color: #f5f2e8;
-  font-weight: 800;
-}
-.lux-hero-actions .lux-hero-btn:first-child:hover {
-  background: #c9a86a;
-  border-color: #c9a86a;
-  color: #0a0a0a;
 }
 
 /* Prevent the PDP quantity + add-to-cart row from overflowing narrow phone screens. */
