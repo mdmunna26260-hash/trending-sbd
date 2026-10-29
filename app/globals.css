@@ -5610,7 +5610,7 @@ body { line-height: 1.6; }
 .lux-wrap .header .nav a { color: #f5f2e8; opacity: .9; }
 .lux-wrap .search-btn, .lux-wrap .cart-btn { color: #f5f2e8; border-color: #2a2520; }
 .lux-hero { position: relative; background: #0a0a0a; color: #f5f2e8; overflow: hidden; border-top: 1px solid #1e1b18; border-bottom: 1px solid #1e1b18; }
-.lux-hero-inner { display: grid; grid-template-columns: 1fr 1.05fr; min-height: 82vh; max-width: 1440px; margin: 0 auto; }
+.lux-hero-inner { display: grid; grid-template-columns: 1fr 1.05fr; min-height: 0; max-width: 1440px; margin: 0 auto; }
 .lux-hero-copy { padding: 72px 48px 72px 24px; display: flex; flex-direction: column; justify-content: center; max-width: 560px; }
 .lux-hero-eyebrow { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .28em; text-transform: uppercase; color: #c9a86a; margin-bottom: 18px; }
 .lux-hero h1 { font-family: 'Cormorant Garamond', 'Didot', 'Playfair Display', serif; font-weight: 300; font-size: clamp(42px, 6.2vw, 84px); line-height: .88; letter-spacing: -.03em; color: #f5f2e8; margin-bottom: 16px; }
@@ -5649,8 +5649,9 @@ body { line-height: 1.6; }
 @media (max-width: 900px) {
   .lux-hero-inner { grid-template-columns: 1fr; min-height: auto; }
   .lux-hero-copy { padding: 36px 24px 32px; max-width: none; }
-  /* 62vh + a 62vh image tile below it meant the first screen was hero + one photo. */
-  .lux-hero-media { height: 48vh; min-height: 320px; }
+  /* The banner's height comes from the slide's own aspect ratio (see the hero block lower in this
+     file) — a fixed 48vh/320px strip here used to fight that and crop the photo. */
+  .lux-hero-media { height: auto; min-height: 0; }
   .lux-hero-media::after { background: linear-gradient(180deg, #0a0a0a 0%, transparent 18%); }
   /* Mobile: these used to be three full-bleed blocks ~62vh tall each, so the hero and
      two product photos filled the whole first screen and the shop itself was below the
@@ -6001,14 +6002,22 @@ body { line-height: 1.6; }
 .lux-hero-media .hero-slide-dots button[aria-current="true"] { background: white; }
 
 /* Homepage hero: full-bleed banner shown in full, at the photo's own aspect ratio, with the copy
-   sitting ON the photo at every screen size (phones included — same look as desktop). The
-   .hero-sizer image (a hidden copy of the first slide) is the element that gives the banner its
-   height, so nothing is cropped. Copy and media are stacked in the same grid cell, which means a
-   long admin headline can never be clipped: the banner grows by the few pixels it needs and the
-   photo covers the difference. */
+   sitting ON the photo at every screen size (phones included — same look as desktop).
+
+   HOW THE HEIGHT IS SET (2026-10-30): the server writes the active slide's real ratio into
+   `--hero-ar`, and the banner is sized from it with `aspect-ratio`. Nothing about the layout waits
+   for the photo to decode, so the banner is already its final size in the first paint and CANNOT
+   grow later in the session. The previous version derived the height from a hidden <img> copy of
+   the slide: if that copy's declared size was wrong (or missing), the banner started short and
+   doubled — with the photo re-cropped and the copy re-centred — the moment the image arrived. That
+   is the "hero looks half/zoomed after scrolling back to the top" report.
+
+   Copy and media share the same grid cell, so a long admin headline can still never be clipped:
+   if the copy needs more room the cell grows and the photo covers the difference. */
 .lux-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "banner"; position: relative; width: 100%; max-width: none; min-height: 0; height: auto; }
 .lux-hero-media { grid-area: banner; position: relative; inset: auto; width: 100%; height: auto; min-height: 0; max-height: none; background: #0a0a0a; overflow: hidden; }
-.lux-hero-media .hero-sizer { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; opacity: 0; pointer-events: none; user-select: none; }
+.lux-hero-media .hero-ratio { width: 100%; aspect-ratio: var(--hero-ar, 1.7778); pointer-events: none; transition: aspect-ratio .45s cubic-bezier(.4, 0, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .lux-hero-media .hero-ratio { transition: none; } }
 .lux-hero-media .hero-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; opacity: 0; transition: opacity .7s ease; }
 .lux-hero-media .hero-slide.active { opacity: 1; }
 .lux-hero-media::after { z-index: 1; background: linear-gradient(90deg, rgba(0,0,0,.74) 0%, rgba(0,0,0,.42) 34%, rgba(0,0,0,.04) 72%), linear-gradient(0deg, rgba(0,0,0,.28), transparent 42%); }

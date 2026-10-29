@@ -10,7 +10,7 @@ import { imgSrc } from "@/components/img-src";
 import { CartProvider } from "@/components/store";
 import Carousel from "@/components/home/carousel";
 import HeroBanner from "@/components/home/hero-banner";
-import { heroImageDims } from "@/lib/hero-media";
+import { heroSlidesDims } from "@/lib/hero-media";
 import SmartImg from "@/components/smart-img";
 import SafeSection from "@/components/safe-section";
 import { makeReviewLoop } from "@/lib/review-marquee";
@@ -145,10 +145,10 @@ async function HomeContent() {
 
 
 
-  /* Slides + the first slide's intrinsic size, so the banner can reserve its height (no CLS on
-     the largest image on the page). */
+  /* Slides + the intrinsic size of EVERY slide. The banner writes its height from these in the
+     server HTML, so it never resizes once the photos decode (see lib/hero-media.ts). */
   const heroImages: string[] = Array.isArray(hp.heroImages) ? hp.heroImages : (hp.heroImage ? [hp.heroImage] : []);
-  const heroDims = heroImages.length ? await heroImageDims(heroImages[0]) : undefined;
+  const heroDims = heroImages.length ? await heroSlidesDims(heroImages) : undefined;
 
   const sections: Record<string, React.ReactNode> = {
     hero: <HeroBanner key="hero" images={heroImages} eyebrow={hp.heroEyebrow} title={hp.heroTitle} subtitle={hp.heroSubtitle} ctaLabel={hp.heroCta} offerLabel={hp.heroOfferCta} shopHref={hp.heroShopHref || "/products"} offerHref={hp.heroOfferHref || "/collections/best-sellers"} dims={heroDims} />,

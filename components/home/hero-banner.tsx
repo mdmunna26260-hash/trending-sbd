@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { imgSrc, imgSrcSet } from "@/components/img-src";
+
+type Dims = { w: number; h: number };
 
 type Props = {
   images: string[];
@@ -15,10 +18,14 @@ type Props = {
   offerLabel?: string;
   shopHref?: string;
   offerHref?: string;
-  /** Intrinsic size of the first slide (lib/hero-media.ts) so the banner reserves its box before
-   *  the photo decodes — without it the whole page jumps when the banner lands. */
-  dims?: { w: number; h: number };
+  /** Intrinsic size of each slide (lib/hero-media.ts), same order as `images`. The banner height
+   *  is written from this in the server HTML, so the box is already its final size on the first
+   *  paint — no "short banner that doubles when the photo lands" (2026-10-30). `null` = unknown
+   *  (remote URL): that slide measures itself once on load and the box follows. */
+  dims?: (Dims | null)[];
 };
+
+const FALLBACK_AR = 16 / 9;
 
 export default function HeroBanner({
   images,
@@ -37,30 +44,79 @@ export default function HeroBanner({
      full-size original — the 1400x769 seed banner is 47KB as a JPEG and 7.7KB at 600px. */
   const SLIDE_WIDTHS = [600, 1000, 1200];
   const [active, setActive] = useState(0);
+  /* Ratios measured in the browser, keyed by src. Only written when the server-side ratio was
+     missing or wrong, so a correctly configured hero never changes size after it boots. */
+  const [measured, setMeasured] = useState<Record<string, number>>({});
+  const [inView, setInView] = useState(true);
+  const mediaRef = useRef<HTMLDivElement | null>(null);
+
+  const ratioOf = (i: number) => {
+    const src = slides[i] || "";
+    if (measured[src]) return measured[src];
+    const d = dims?.[i];
+    if (d && d.w > 0 && d.h > 0) return d.w / d.h;
+    return FALLBACK_AR;
+  };
+  const activeRatio = ratioOf(Math.min(active, slides.length - 1));
+
+  /* Autoplay only while the banner is on screen: coming back to the top of the page used to find a
+     different slide than the one you left. Nothing moves while the shopper reads the rest of the
+     page, so scrolling back to the top always lands on the same, correctly sized banner. */
   useEffect(() => {
-    if (slides.length < 2) return;
+    const el = mediaRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => setInView(entries.some((e) => e.isIntersecting)), {
+      threshold: 0.15,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (slides.length < 2 || !inView) return;
     const timer = window.setInterval(() => setActive((n) => (n + 1) % slides.length), 5000);
     return () => window.clearInterval(timer);
-  }, [slides.length]);
+  }, [slides.length, inView]);
+
+  /* Self-heal: if the box the server wrote does not match the photo that actually arrived (remote
+     URL, replaced file, legacy media row with no width/height), take the real ratio from the image
+     so the banner matches the photo exactly instead of cropping it. A 1% tolerance means an
+     already-correct hero never resizes. */
+  const onSlideLoad = (i: number, src: string) => (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    setMeasured((prev) => {
+      const known = prev[src] ?? ratioOf(i);
+      if (Math.abs(known - ratio) / ratio < 0.01) return prev;
+      return { ...prev, [src]: ratio };
+    });
+  };
+
   return <section className="lux-hero">
     <div className="lux-hero-inner">
-      <div className="lux-hero-media">
-        {/* In-flow copy of the first slide. It is the element that sets the banner's height, so the
-            photo is shown at its own aspect ratio (whole banner visible) instead of being cropped
-            into a fixed 30vh strip. Hidden from AT and non-interactive; the visible slides sit on
-            top of it, absolutely positioned at exactly the same box. The copy is stacked in that
-            same grid cell, so it overlays the photo on phones exactly like it does on desktop. */}
-        <img
-          className="hero-sizer"
-          src={imgSrc(slides[0], 300) || slides[0]}
-          alt=""
-          aria-hidden="true"
+      <div
+        className="lux-hero-media"
+        ref={mediaRef}
+        style={{ "--hero-ar": String(activeRatio) } as CSSProperties}
+      >
+        {/* In-flow ratio spacer: it is what gives the banner its height, and it is plain CSS driven
+            by the server-known ratio — no image decode, so the height cannot change mid-session.
+            The slides sit absolutely on top of it, the copy shares the grid cell, so a long admin
+            headline simply makes the cell (and the photo) a little taller. */}
+        <div className="hero-ratio" aria-hidden="true" />
+        {slides.map((src, i) => <img
+          key={`${src}-${i}`}
+          src={imgSrc(src, 1000) || src}
+          srcSet={imgSrcSet(src, SLIDE_WIDTHS)}
+          sizes="100vw"
+          alt={i === 0 ? "New arrivals — the season's edit" : `New arrivals — slide ${i + 1}`}
+          className={i === active ? "hero-slide active" : "hero-slide"}
+          aria-hidden={i !== active}
+          loading={i === 0 ? "eager" : "lazy"}
           decoding="async"
-          fetchPriority="high"
-          width={dims?.w}
-          height={dims?.h}
-        />
-        {slides.map((src, i) => <img key={`${src}-${i}`} src={imgSrc(src, 1000) || src} srcSet={imgSrcSet(src, SLIDE_WIDTHS)} sizes="100vw" alt={i === 0 ? "New arrivals — the season's edit" : `New arrivals — slide ${i + 1}`} className={i === active ? "hero-slide active" : "hero-slide"} aria-hidden={i !== active} loading={i === 0 ? "eager" : "lazy"} />)}
+          onLoad={onSlideLoad(i, src)}
+        />)}
         {slides.length > 1 && <div className="hero-slide-dots">{slides.map((_, i) => <button key={i} aria-label={`Show slide ${i + 1}`} aria-current={i === active} onClick={() => setActive(i)} />)}</div>}
       </div>
       <div className="lux-hero-copy">
