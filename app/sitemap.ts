@@ -1,8 +1,9 @@
 import { MetadataRoute } from "next";
 import { db } from "@/lib/db";
+import { siteBase } from "@/lib/site-url";
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const base = siteBase();
   const [products, categories, collections, posts] = await Promise.all([
     db.product.findMany({ where: { status: "ACTIVE" }, select: { slug: true, updatedAt: true } }),
     db.category.findMany({ select: { slug: true } }),

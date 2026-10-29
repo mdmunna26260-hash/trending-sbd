@@ -194,7 +194,7 @@ export default function CartPage() {
           <div className="sum-row"><span>Delivery (est.)</span><span>{(applied?.freeship || ship === 0) ? "Free" : "৳" + ship}</span></div>
           <div className="sum-row total"><span>Total</span><span>৳{total.toLocaleString("en-IN")}</span></div>
           <div className="coupon-row">
-            <input placeholder="Coupon code" value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} />
+            <input placeholder="Coupon code" aria-label="Coupon code" autoComplete="off" value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} />
             <button className="abtn" onClick={applyCoupon} disabled={busy} aria-busy={busy || undefined}>
               {busy && <span className="spinner" aria-hidden="true" />}{busy ? "Checking" : "Apply"}
             </button>

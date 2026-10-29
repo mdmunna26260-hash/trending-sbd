@@ -113,24 +113,24 @@ export default function AccountClient({ customer, orders, token, rewards }: { cu
               Google diye login korchen — order korun, ba niche apnar <b>mobile number</b> add korun jate order track korte paren.
             </div>
           )}
-          <div className="field"><label>Full Name</label><input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /></div>
+          <div className="field"><label htmlFor="acct-name">Full Name</label><input id="acct-name" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} /></div>
           {tempPhone ? (
-            <div className="field"><label>Mobile Number (order track korar jonno)</label><input value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} placeholder="01XXXXXXXXX" inputMode="numeric" /></div>
+            <div className="field"><label htmlFor="acct-phone">Mobile Number (order track korar jonno)</label><input id="acct-phone" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} placeholder="01XXXXXXXXX" inputMode="numeric" /></div>
           ) : (
-            <div className="field"><label>Mobile (login id — fixed)</label><input value={customer.phone} disabled className="acct-disabled" style={{ background: "#f6f4f1" }} /></div>
+            <div className="field"><label htmlFor="acct-login-phone">Mobile (login id — fixed)</label><input id="acct-login-phone" value={customer.phone} disabled className="acct-disabled" style={{ background: "#f6f4f1" }} /></div>
           )}
-          <div className="field"><label>Email</label><input type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} /></div>
-          <div className="field"><label>Default Address</label><textarea value={profile.address} onChange={(e) => setProfile({ ...profile, address: e.target.value })} style={{ minHeight: 70 }} /></div>
-          <div className="field"><label>Default Zone</label>
-            <select value={profile.area} onChange={(e) => setProfile({ ...profile, area: e.target.value })}>
+          <div className="field"><label htmlFor="acct-email">Email</label><input id="acct-email" type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} /></div>
+          <div className="field"><label htmlFor="acct-address">Default Address</label><textarea id="acct-address" value={profile.address} onChange={(e) => setProfile({ ...profile, address: e.target.value })} style={{ minHeight: 70 }} /></div>
+          <div className="field"><label htmlFor="acct-zone">Default Zone</label>
+            <select id="acct-zone" value={profile.area} onChange={(e) => setProfile({ ...profile, area: e.target.value })}>
               <option value="INSIDE_DHAKA">Inside Dhaka</option>
               <option value="OUTSIDE_DHAKA">Outside Dhaka</option>
             </select>
           </div>
           <div style={{ borderTop: "1px solid var(--line)", margin: "14px 0", paddingTop: 14 }}>
             <div className="field-row">
-              <div className="field"><label>Current password (change korle)</label><input type="password" value={profile.currentPassword} onChange={(e) => setProfile({ ...profile, currentPassword: e.target.value })} /></div>
-              <div className="field"><label>New password</label><input type="password" value={profile.newPassword} onChange={(e) => setProfile({ ...profile, newPassword: e.target.value })} /></div>
+              <div className="field"><label htmlFor="acct-curpass">Current password (change korle)</label><input id="acct-curpass" type="password" value={profile.currentPassword} onChange={(e) => setProfile({ ...profile, currentPassword: e.target.value })} /></div>
+              <div className="field"><label htmlFor="acct-newpass">New password</label><input id="acct-newpass" type="password" value={profile.newPassword} onChange={(e) => setProfile({ ...profile, newPassword: e.target.value })} /></div>
             </div>
           </div>
           <button className="btn" disabled={busy} type="submit">{busy ? "Saving…" : "Save Changes"}</button>

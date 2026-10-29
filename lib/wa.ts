@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { getSettings } from "./settings";
 import { db } from "./db";
 
@@ -21,12 +22,23 @@ export async function bridgeKey(): Promise<string> {
   if (process.env.WA_BRIDGE_KEY) return process.env.WA_BRIDGE_KEY;
   return process.env.NODE_ENV === "production" ? "" : "local-bridge";
 }
+/* Constant-time compare for a shared secret. `sent === expected` short-circuits on the first
+   differing byte, which leaks the key one character at a time to anyone who can time the
+   response — the same reason isRecoveryCron() hashes before comparing. The digest step also
+   makes both sides exactly 32 bytes, so timingSafeEqual cannot throw on a length mismatch. */
+function safeEqual(a: string, b: string): boolean {
+  const hex = (s: string) => crypto.createHash("sha256").update(s, "utf8").digest("hex");
+  const ha = hex(a), hb = hex(b);
+  let diff = ha.length ^ hb.length;
+  for (let i = 0; i < ha.length; i++) diff |= ha.charCodeAt(i) ^ hb.charCodeAt(i);
+  return diff === 0;
+}
 export async function bridgeAuthorized(req: Request): Promise<boolean> {
   const sent = (req.headers.get("x-bridge-key") || "").trim();
   if (!sent) return false;
   const expected = await bridgeKey();
   if (!expected) return false;
-  return sent === expected;
+  return safeEqual(sent, expected);
 }
 async function base(): Promise<string> {
   try {
@@ -150,7 +162,9 @@ export async function waWorkerAuthorized(req: Request): Promise<boolean> {
   if (!sent) return false;
   const expected = await waWorkerKey();
   const bridge = await bridgeKey();
-  if (expected && sent === expected) return true;
-  if (bridge && sent === bridge) return true;
-  return false;
+  let ok = false;
+  // both comparisons always run: an early return would leak WHICH key matched
+  if (expected) ok = safeEqual(sent, expected) || ok;
+  if (bridge) ok = safeEqual(sent, bridge) || ok;
+  return ok;
 }

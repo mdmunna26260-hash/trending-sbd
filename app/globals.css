@@ -1627,6 +1627,20 @@ a, button, [role="button"], label, summary, input, select, textarea,
 html, body { overflow-x: clip; }
 /* (scrollbar styling for the page itself lives in §Global polish below — deliberately NOT hidden here.) */
 
+/* ---------- Skip link (keyboard users only) ----------
+   Off-screen until it takes focus, then a small gold plate over the header. `:focus` (not
+   :focus-visible) on purpose: a skip link is only ever reached by keyboard, and older browsers
+   that do not support :focus-visible would otherwise never show it. */
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 200;
+  transform: translateY(-160%); transition: transform .18s ease;
+  background: var(--accent); color: #0a0a0a;
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700;
+  padding: 10px 16px; border-radius: 2px; text-decoration: none;
+}
+.skip-link:focus { transform: none; outline: 2px solid #f5f2e8; outline-offset: 2px; }
+#main-content:focus { outline: none; }
+
 /* ---------- Header: hide on scroll down, reveal on scroll up ---------- */
 .header { transition: transform 220ms ease; }
 .header.hid { transform: translateY(-110%); }

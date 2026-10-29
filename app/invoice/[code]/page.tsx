@@ -1,4 +1,8 @@
 import { db } from "@/lib/db";
+import { headers } from "next/headers";
+import { rateLimit } from "@/lib/auth";
+import { getClientIp } from "@/lib/ua";
+import type { Metadata } from "next";
 import { getSettings } from "@/lib/settings";
 import { notFound } from "next/navigation";
 import { parseOrderCode } from "@/lib/slug";
@@ -6,6 +10,8 @@ import { normalizeBDPhone } from "@/lib/phone";
 import InvoicePhoneForm from "./phone-form";
 
 export const dynamic = "force-dynamic";
+/* A customer's invoice must never be indexed or followed, even if the link is shared. */
+export const metadata: Metadata = { title: "Invoice", robots: { index: false, follow: false } };
 const money = (n: number) => "৳" + Math.round(n).toLocaleString("en-IN");
 
 /* Public customer invoice — GATED by the order's phone number (PII protection).
@@ -22,6 +28,19 @@ export default async function CustomerInvoice(
   const rawPhone = String(searchParams?.phone || "").replace(/[^0-9]/g, "");
   if (!rawPhone) {
     return <InvoicePhoneForm code={params.code} />;
+  }
+  /* Order codes are sequential and the gate is a phone number, so an unthrottled page is an
+     enumeration oracle: a bot walks ORD-0001…ORD-9999 and brute-forces the phone until the
+     invoice renders. 20 looks per IP per 10 minutes is far more than a real buyer needs (they
+     open the invoice once, maybe again from the confirmation email). */
+  const ip = getClientIp(new Request("http://internal/invoice", { headers: await headers() }));
+  if (!rateLimit("invoice:" + ip, 20, 10 * 60 * 1000)) {
+    return (
+      <div style={{ maxWidth: 420, margin: "60px auto", padding: "0 20px", textAlign: "center" }}>
+        <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Too many attempts</div>
+        <div style={{ fontSize: 14, color: "#666" }}>Please wait a few minutes and try again, or contact support with your order code.</div>
+      </div>
+    );
   }
   // Accept 01XXXXXXXXX / +8801XXXXXXXXX / 8801XXXXXXXXX — normalize before compare
   const normPhone = normalizeBDPhone(rawPhone);

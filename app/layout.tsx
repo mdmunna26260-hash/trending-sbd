@@ -244,7 +244,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             show it (display:none until @supports matches). The admin panel has its own layout and
             is excluded by `body:has(.admin-body)`. */}
         <div className="scroll-progress" aria-hidden />
-        {children}
+        {/* Keyboard / screen-reader bypass (WCAG 2.4.1): the header rail is six links deep on
+            every page, so the first Tab now offers a jump straight to the content. The target is
+            a plain focusable wrapper, not <main>, because a handful of pages already render their
+            own <main> and a second landmark would be invalid. */}
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        <div id="main-content" tabIndex={-1}>{children}</div>
         </CartProvider>
         <PushRegister />
         <PushNudge />

@@ -65,8 +65,8 @@ export default function CustomerLoginPage() {
           {err && <div className="noti err">{err}</div>}
           {mode === "register" && (
             <div className="field" style={{ marginBottom: 0 }}>
-              <label>Full Name *</label>
-              <input required name="name" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Rahim Ahmed" autoCapitalize="words" />
+              <label htmlFor="login-name">Full Name *</label>
+              <input id="login-name" required name="name" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Rahim Ahmed" autoCapitalize="words" />
             </div>
           )}
           <div className="field" style={{ marginBottom: 0 }}>
@@ -75,8 +75,8 @@ export default function CustomerLoginPage() {
           </div>
           {mode === "register" && (
             <div className="field" style={{ marginBottom: 0 }}>
-              <label>Email (optional)</label>
-              <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" />
+              <label htmlFor="login-email">Email (optional)</label>
+              <input id="login-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" />
             </div>
           )}
           <div className="field" style={{ marginBottom: 0 }}>
