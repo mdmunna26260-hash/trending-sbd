@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     // readable) and in ?t= links. Dev/preview keeps it so embedded previews still work.
     const handTokenToJs = process.env.NODE_ENV !== "production" || process.env.AUTH_URL_TOKEN === "1";
     const res = NextResponse.json({ ok: true, ...(handTokenToJs ? { token } : {}), user: { email: user.email, name: user.name, role: user.role } });
-    const c = sessionCookie(token);
+    const c = sessionCookie(token, req);
     (res.cookies as any).set(c.name, c.value, c);
     return res;
   } catch { return NextResponse.json({ error: "Server error" }, { status: 500 }); }

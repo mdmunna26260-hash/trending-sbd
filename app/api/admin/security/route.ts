@@ -100,7 +100,7 @@ export async function POST(req: Request) {
     const token = createToken({ id: updated.id, email: updated.email, name: updated.name, role: updated.role, sv: updated.sessionVersion });
     await logAudit(me.email, "LOGOUT_ALL", `sessionVersion → ${updated.sessionVersion}`);
     const res = NextResponse.json({ ok: true, message: "Sob device theke logout hoye gelo — ei browser ta active rakhlam.", sessionVersion: updated.sessionVersion, token });
-    const c = sessionCookie(token);
+    const c = sessionCookie(token, req);
     (res.cookies as any).set(c.name, c.value, c);
     return res;
   }

@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import { headers } from "next/headers";
 import { db } from "./db";
 
 import { ALLOW_URL_TOKEN, SESSION_SECRET, encodeSessionPayload, decodeSessionPayload, cookieToken } from "./session-token";
@@ -69,27 +68,18 @@ export function verifySessionTicket(ticket?: string | null): { id: number; sv: n
   if (!p || p.p !== "2fa" || !Number.isSafeInteger(p.id) || p.id <= 0 || !Number.isSafeInteger(p.sv) || p.sv < 0) return null;
   return { id: p.id, sv: p.sv };
 }
-/* True when the current request reached us over TLS. Reads next/headers lazily so this
-   module stays importable outside a request scope (scripts, tests, build collection). */
-function isHttpsRequest(): boolean {
-  try {
-    const hs = headers();
-    const proto = (hs.get("x-forwarded-proto") || "").split(",")[0].trim().toLowerCase();
-    if (proto) return proto === "https";
-    return false;
-  } catch {
-    return false;
+/* `secure` follows the transport, not NODE_ENV alone. A production container served over
+   plain HTTP (an IP box, or *.sslip.io before a domain + certificate exist) has its Secure
+   cookie dropped by the browser: POST /api/admin/login answers 200 with a valid token, the
+   redirect fires, and the panel bounces straight back to the login form with no error shown.
+   Callers that have the Request pass it, so X-Forwarded-Proto decides. When the protocol is
+   unknown the previous NODE_ENV behaviour is kept, so an HTTPS deployment is unchanged. */
+export function sessionCookie(token: string, req?: Request) {
+  let secure = IS_PROD;
+  if (IS_PROD && req) {
+    const proto = (req.headers.get("x-forwarded-proto") || "").split(",")[0].trim().toLowerCase();
+    if (proto) secure = proto === "https";
   }
-}
-
-export function sessionCookie(token: string) {
-  /* `secure` follows the transport, not NODE_ENV. A production container served over
-     plain HTTP (an IP / sslip.io box before TLS is set up) silently drops a Secure
-     cookie, so sign-in "succeeds" and every later request is anonymous — the admin
-     panel just bounces back to the login form. Requests that arrived over HTTPS (or via
-     a proxy that set X-Forwarded-Proto) still get the Secure flag, so this does not
-     weaken the HTTPS deployment. */
-  const secure = IS_PROD ? isHttpsRequest() : false;
   return { name: "sz_session", value: token, httpOnly: true, sameSite: "lax" as const, secure, path: "/", maxAge: 60 * 60 * 24 * 7 };
 }
 export async function logAudit(email: string, action: string, detail?: string, ip?: string) {

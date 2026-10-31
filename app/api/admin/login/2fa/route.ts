@@ -75,7 +75,7 @@ export async function POST(req: Request) {
     const token = createToken({ id: user.id, email: user.email, name: user.name, role: user.role, sv: user.sessionVersion });
     await logAudit(user.email, usedRecovery ? "LOGIN_2FA_RECOVERY" : "LOGIN_2FA", undefined, ip);
     const res = NextResponse.json({ ok: true, ...(ALLOW_URL_TOKEN ? { token } : {}), user: { email: user.email, name: user.name, role: user.role }, usedRecovery });
-    const c = sessionCookie(token);
+    const c = sessionCookie(token, req);
     res.cookies.set(c.name, c.value, c);
     return res;
   } catch (e: any) {
