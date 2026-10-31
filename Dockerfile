@@ -41,6 +41,15 @@ ENV NODE_OPTIONS=--max-old-space-size=614
 # DATABASE_URL is supplied only to the running container.
 # minimize build-time memory: no webpack cache, single worker
 ENV WEBPACK_CACHE=false NEXT_PRIVATE_WORKER_THREADS=1
+# `next build` imports every route module to collect page data, and lib/session-token.ts
+# refuses to initialise in production without SESSION_SECRET — so the build, not just the
+# running container, needs one. This value exists ONLY in this builder stage: ENV does not
+# propagate to the runner stage, and the running container gets the real secret from the
+# platform environment. It is deliberately a fixed build-only string rather than the
+# production key, so the signing secret never lands in image history or layer cache.
+# Do NOT default it to the real SESSION_SECRET.
+ARG SESSION_SECRET=build-only-not-a-runtime-secret-0000000000000000000000000000
+ENV SESSION_SECRET=$SESSION_SECRET
 RUN npx prisma generate --schema prisma/schema.prod.prisma && npm run build
 
 FROM node:24-bookworm-slim AS runner
