@@ -8,6 +8,7 @@ import { imgSrc, imgSrcSet } from "@/components/parts";
 import { ComboOffer } from "@/components/combo-offer";
 import { checkoutTotals, couponDiscount, nonNegativeAmount } from "@/lib/checkout-pricing";
 import { getCaptureKey, nextCaptureRevision, clearCaptureKey, captureSignature, PENDING_RECOVERY_KEY } from "@/lib/recovery-client";
+import { PURCHASE_TRACKING_ENABLED } from "@/lib/purchase-tracking";
 
 declare global { interface Window { __SZ_SHIPPING?: any; __SZ_CHECKOUT?: any } }
 
@@ -264,7 +265,8 @@ export default function CheckoutPage() {
         // Fire the browser Purchase only after the server confirms the committed order.
         // Its value and item data come from the server response, not cart/localStorage.
         // The matching authoritative CAPI event is sent by /api/checkout itself.
-        if (!j.reused) {
+        // TEMPORARY BLOCK (this branch only, DO NOT MERGE TO MAIN): see lib/purchase-tracking.ts
+        if (!j.reused && PURCHASE_TRACKING_ENABLED) {
           trackEvent("Purchase", {
             value: Number(j.total),
             currency: "BDT",
