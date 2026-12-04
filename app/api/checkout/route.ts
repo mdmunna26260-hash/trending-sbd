@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getSettings, envFallback } from "@/lib/settings";
 import { assessRisk } from "@/lib/risk";
 import { sendCapi } from "@/lib/capi";
+import { PURCHASE_TRACKING_ENABLED } from "@/lib/purchase-tracking";
 import { detectSource, getClientIp } from "@/lib/ua";
 import { rateLimit } from "@/lib/auth";
 import { orderCode } from "@/lib/slug";
@@ -215,13 +216,16 @@ export async function POST(req: Request) {
     if (result.reused) return NextResponse.json({ ok: true, code, total, risk: order.riskLevel, reused: true });
 
     // --- server-side Purchase via Meta CAPI (dedup with browser pixel by event_id) ---
-    sendCapi({
-      eventName: "Purchase",
-      eventId: purchaseEventId || `srv_purchase_${order.id}`,
-      eventSourceUrl: req.headers.get("referer") || undefined,
-      userData: { phone: cleanPhone, email: email || undefined, name: String(name || ""), clientIp: ip, userAgent: req.headers.get("user-agent") || undefined, externalId: cleanPhone },
-      customData: { currency: "BDT", value: total, content_type: "product", num_items: orderItems.reduce((a, i) => a + i.qty, 0), contents: orderItems.map((i) => ({ id: String(i.productId), quantity: i.qty, item_price: i.price })) },
-    }).catch(() => {});
+    // TEMPORARY BLOCK (this branch only, DO NOT MERGE TO MAIN): see lib/purchase-tracking.ts
+    if (PURCHASE_TRACKING_ENABLED) {
+      sendCapi({
+        eventName: "Purchase",
+        eventId: purchaseEventId || `srv_purchase_${order.id}`,
+        eventSourceUrl: req.headers.get("referer") || undefined,
+        userData: { phone: cleanPhone, email: email || undefined, name: String(name || ""), clientIp: ip, userAgent: req.headers.get("user-agent") || undefined, externalId: cleanPhone },
+        customData: { currency: "BDT", value: total, content_type: "product", num_items: orderItems.reduce((a, i) => a + i.qty, 0), contents: orderItems.map((i) => ({ id: String(i.productId), quantity: i.qty, item_price: i.price })) },
+      }).catch(() => {});
+    }
 
     // customer order-confirmation WhatsApp — written to the outbox here, sent by the worker
     // (lib/wa-queue → scripts/wa-worker.js, respecting caps/quiet hours/pacing). A blocked

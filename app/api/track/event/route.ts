@@ -5,6 +5,7 @@ import { getSettings, envFallback } from "@/lib/settings";
 import { getClientIp } from "@/lib/ua";
 import { rateLimit } from "@/lib/auth";
 import { shouldForwardBrowserEventToCapi } from "@/lib/tracking-events";
+import { PURCHASE_TRACKING_ENABLED } from "@/lib/purchase-tracking";
 
 export const dynamic = "force-dynamic";
 // Receives browser events: logs them and forwards to Meta CAPI with the SAME event_id (dedup).
@@ -26,6 +27,8 @@ export async function POST(req: Request) {
     if (!name) return NextResponse.json({ error: "missing name" }, { status: 400 });
     // only known event names reach the DB, otherwise the table is a free write target
     if (!EVENTS.includes(String(name))) return NextResponse.json({ ok: true, ignored: true });
+    // TEMPORARY BLOCK (this branch only, DO NOT MERGE TO MAIN): see lib/purchase-tracking.ts
+    if (String(name) === "Purchase" && !PURCHASE_TRACKING_ENABLED) return NextResponse.json({ ok: true, ignored: true, reason: "purchase_tracking_temporarily_blocked" });
     const s = envFallback(await getSettings());
     const pixel = s.integrations?.metaPixelId;
     const token = s.integrations?.metaAccessToken;
